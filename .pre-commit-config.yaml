@@ -164,22 +164,24 @@ repos:
         entry: bash
         language: system
         files: \.(hpp|h)$
-        args: [
-            -c,
-            '
+        args:
+          - -c
+          - |
+            if [ $# -eq 0 ]; then
+              echo "✅ C++头文件检查完成 (无文件需要检查)"
+              exit 0
+            fi
             for file in "$@"; do
-            # 检查头文件保护
-            if ! grep -q "#pragma once\|#ifndef.*_H\|#ifndef.*_HPP" "$file"; then
-            echo "⚠️  $file: 缺少头文件保护 (#pragma once 或 #ifndef)"
-            fi
-            # 检查是否包含不必要的命名空间
-            if grep -q "using namespace std" "$file"; then
-            echo "⚠️  $file: 头文件中避免使用 \"using namespace std\""
-            fi
+              # 检查头文件保护
+              if ! grep -q "#pragma once\|#ifndef.*_H\|#ifndef.*_HPP" "$file"; then
+                echo "⚠️  $file: 缺少头文件保护 (#pragma once 或 #ifndef)"
+              fi
+              # 检查是否包含不必要的命名空间
+              if grep -q "using namespace std" "$file"; then
+                echo "⚠️  $file: 头文件中避免使用 \"using namespace std\""
+              fi
             done
             echo "✅ C++头文件检查完成"
-            ',
-          ]
 
       # 项目文件结构检查
       - id: check-project-structure
@@ -188,20 +190,22 @@ repos:
         entry: bash
         language: system
         files: \.(cpp|hpp|cc|cxx|c|h|py|sh)$
-        args: [
-            -c,
-            '
+        args:
+          - -c
+          - |
+            if [ $# -eq 0 ]; then
+              echo "✅ 项目结构检查完成 (无文件需要检查)"
+              exit 0
+            fi
             # 检查是否在正确的目录中
             for file in "$@"; do
-            if [[ "$file" == src* ]] || [[ "$file" == include* ]] || [[ "$file" == scripts* ]] || [[ "$file" == test* ]]; then
-            echo "✅ $file: 目录位置正确"
-            else
-            echo "⚠️  $file: 请确认文件目录位置"
-            fi
+              if [[ "$file" == src* ]] || [[ "$file" == include* ]] || [[ "$file" == scripts* ]] || [[ "$file" == test* ]]; then
+                echo "✅ $file: 目录位置正确"
+              else
+                echo "⚠️  $file: 请确认文件目录位置"
+              fi
             done
             echo "✅ 项目结构检查完成"
-            ',
-          ]
 
 # ===========================================
 # 全局配置
