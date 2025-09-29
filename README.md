@@ -24,6 +24,7 @@ pre-commit-test/
 ├── .markdownlint.yaml         # Markdown规则配置
 ├── setup_precommit.sh         # 一键部署脚本
 ├── DEPLOY.md                  # 部署工具使用说明
+├── FILE_STANDARDS.md          # 文件标准和质量要求
 ├── PRD.md                     # 项目需求文档
 ├── PLANNING.md                # 技术规划文档
 ├── CLAUDE.md                  # AI助手指导文档
@@ -173,22 +174,28 @@ pre-commit run --files 文件名
 * 文件排除规则
 * 所有PRD需求的功能性验证
 
-* 未引用的变量
-* 不安全的文件操作
-* 错误的cd使用
-* eval使用风险
-* 数组使用不当
-* 字符串比较错误
+## 📋 文件标准和要求
 
-### `test_markdown_issues.md`
+本项目对不同类型文件有严格的质量要求，详细说明请参考：
 
-包含多种Markdown格式问题：
+### 📖 [FILE_STANDARDS.md](./FILE_STANDARDS.md) - 完整文件标准文档
 
-* 标题格式错误
-* 列表样式不一致
-* 缺少空行
-* 链接格式问题
-* 表格格式问题
+包含以下内容：
+
+* 📝 **Python文件**: Black格式化、Flake8检查、MyPy类型检查、Bandit安全扫描
+* ⚡ **C/C++文件**: clang-format格式化、头文件检查
+* 🐚 **Shell脚本**: ShellCheck语法和最佳实践检查
+* 📝 **Markdown文件**: markdownlint格式检查和自动修复
+* 📄 **配置文件**: YAML/JSON语法验证、CMake格式化
+* 🚫 **排除规则**: 第三方库和特定文件类型排除
+* 📊 **性能指标**: 90%+自动修复率、<30秒检查时间
+
+### 💡 质量效果
+
+* ✅ **自动修复**: 格式、空白、缩进问题90%+自动处理
+* ✅ **安全检查**: 自动检测Python安全漏洞和Shell脚本风险
+* ✅ **一致性**: 团队代码风格完全统一
+* ✅ **即时反馈**: 提交时立即检查和修复
 
 ## 🎯 性能指标
 
