@@ -185,7 +185,8 @@ EOF
     echo "运行pre-commit flake8检查..."
     cd ..
 
-    local output=$(pre-commit run flake8 --files "$TEST_WORKSPACE/test_syntax.py" 2>&1 || true)
+    local output
+    output=$(pre-commit run flake8 --files "$TEST_WORKSPACE/test_syntax.py" 2>&1 || true)
     cd "$TEST_WORKSPACE"
 
     # 验证是否检测到预期的问题
@@ -227,7 +228,8 @@ EOF
     echo "运行pre-commit mypy检查..."
     cd ..
 
-    local output=$(pre-commit run mypy --files "$TEST_WORKSPACE/test_types.py" 2>&1 || true)
+    local output
+    output=$(pre-commit run mypy --files "$TEST_WORKSPACE/test_types.py" 2>&1 || true)
     cd "$TEST_WORKSPACE"
 
     # 验证是否检测到类型问题
@@ -260,7 +262,8 @@ EOF
     echo "运行pre-commit bandit检查..."
     cd ..
 
-    local output=$(pre-commit run bandit --files "$TEST_WORKSPACE/test_security.py" 2>&1 || true)
+    local output
+    output=$(pre-commit run bandit --files "$TEST_WORKSPACE/test_security.py" 2>&1 || true)
     cd "$TEST_WORKSPACE"
 
     # 验证是否检测到安全问题
@@ -295,7 +298,8 @@ EOF
     echo "运行pre-commit shellcheck检查..."
     cd ..
 
-    local output=$(pre-commit run shellcheck --files "$TEST_WORKSPACE/test_script.sh" 2>&1 || true)
+    local output
+    output=$(pre-commit run shellcheck --files "$TEST_WORKSPACE/test_script.sh" 2>&1 || true)
     cd "$TEST_WORKSPACE"
 
     # 验证是否检测到Shell脚本问题

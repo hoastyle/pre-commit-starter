@@ -18,24 +18,38 @@
 
 ## 📂 项目结构
 
-```
+```text
 pre-commit-test/
 ├── .pre-commit-config.yaml    # 主配置文件（6层架构）
 ├── .markdownlint.yaml         # Markdown规则配置
+├── setup_precommit.sh         # 一键部署脚本
+├── DEPLOY.md                  # 部署工具使用说明
 ├── PRD.md                     # 项目需求文档
 ├── PLANNING.md                # 技术规划文档
 ├── CLAUDE.md                  # AI助手指导文档
 ├── USAGE.md                   # 详细使用说明
 ├── README.md                  # 项目概述（本文件）
-├── run_tests.sh               # 完整测试验证脚本
-├── test_python_issues.py      # Python问题测试文件
-├── test_shell_issues.sh       # Shell问题测试文件
-└── test_markdown_issues.md    # Markdown问题测试文件
+└── run_tests_enhanced.sh      # 完整测试验证脚本
 ```
 
 ## 🚀 快速开始
 
-### 1. 环境准备
+### 方式一：一键部署到其他项目（推荐）
+
+```bash
+# 克隆此仓库
+git clone <repository-url>
+cd pre-commit-test
+
+# 部署到其他项目
+./setup_precommit.sh /path/to/your/project
+
+# 或在目标项目目录下运行
+cd /path/to/your/project
+/path/to/pre-commit-test/setup_precommit.sh
+```
+
+### 方式二：在本项目中测试
 
 ```bash
 # 安装pre-commit
@@ -114,24 +128,50 @@ pre-commit run --files 文件名
 * `.txt` - 文本文件
 * `.js` - JavaScript文件
 
-## 🧪 测试文件说明
+## 🛠️ 一键部署工具
 
-### `test_python_issues.py`
+本项目提供 `setup_precommit.sh` 脚本，可以将当前的pre-commit配置快速部署到其他项目：
 
-包含10种典型Python代码问题：
+### 基本用法
 
-* 行长度超限
-* 缺少类型注解
-* 未使用的导入
-* 安全问题 (subprocess shell=True)
-* 字符串格式化问题
-* 缺少文档字符串
-* 异常处理问题
-* 代码风格问题
+```bash
+# 部署到指定项目
+./setup_precommit.sh /path/to/your/project
 
-### `test_shell_issues.sh`
+# 强制覆盖现有配置
+./setup_precommit.sh --force /path/to/your/project
 
-包含8种Shell脚本问题：
+# 跳过pre-commit工具安装
+./setup_precommit.sh --skip-install /path/to/your/project
+```
+
+### 部署内容
+
+* ✅ 复制 `.pre-commit-config.yaml` 配置文件
+* ✅ 复制 `.markdownlint.yaml` 配置文件
+* ✅ 自动安装pre-commit工具（可选）
+* ✅ 在目标项目中安装hooks
+* ✅ 运行初始验证确保配置可用
+
+详细使用说明请参考：[DEPLOY.md](./DEPLOY.md)
+
+## 🧪 测试验证
+
+### 自动化测试脚本
+
+```bash
+# 运行完整的PRD合规性验证
+./run_tests_enhanced.sh
+```
+
+测试脚本会自动创建测试文件并验证：
+
+* Python代码格式化和检查
+* C++代码格式化
+* Shell脚本检查
+* Markdown格式修复
+* 文件排除规则
+* 所有PRD需求的功能性验证
 
 * 未引用的变量
 * 不安全的文件操作

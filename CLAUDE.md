@@ -10,6 +10,7 @@ This is a pre-commit hook configuration and testing repository designed to imple
 ## Key Architecture Components
 
 ### Core Configuration
+
 * **`.pre-commit-config.yaml`**: Main configuration file implementing a 6-layer checking system with performance optimization and auto-fixing capabilities
 * **`.markdownlint.yaml`**: Custom Markdown linting rules configuration for markdownlint-cli2-fix
 * **`PRD.md`**: Project Requirements Document (Chinese) defining validation requirements for different file types and exclusion rules
@@ -33,6 +34,7 @@ The configuration uses a performance-optimized 6-layer approach:
 ### File Exclusion Strategy
 
 Comprehensive exclusion rules for third-party libraries and specific file types:
+
 * **Directories**: `build/`, `thirdparty/`, `test/googletest/`, `test/GtestSample/`, `test/GtestExample/`, `jquery-easyui-1.7.0/`
 * **File types**: `.pcd`, `.txt`, `.js` files are excluded from checks
 
@@ -99,21 +101,25 @@ check-yaml .pre-commit-config.yaml
 ## Code Quality Standards
 
 ### Python Standards
+
 * **Formatting**: Black with 100-character line length, Python 3.8+ target
 * **Linting**: Flake8 with extended ignores for E203, W503
 * **Type checking**: MyPy with strict untyped function disallowing
 * **Security**: Bandit scanning for security vulnerabilities
 
 ### C++ Standards
+
 * **Formatting**: Uses project-specific `.clang-format` file (if present)
 * **Header validation**: Custom checks for `#pragma once` or include guards
 * **Namespace usage**: Prevents `using namespace std` in header files
 
 ### Shell Script Standards
+
 * **Validation**: ShellCheck with warning-level severity
 * **Best practices**: External source checking enabled
 
 ### Markdown Standards
+
 * **Auto-fixing**: markdownlint-cli2-fix handles most formatting issues automatically
 * **Heading format**: Proper spacing around headings (MD022)
 * **List consistency**: Unified asterisk style with 2-space indentation (MD004, MD007)
@@ -121,6 +127,7 @@ check-yaml .pre-commit-config.yaml
 * **Multiple H1**: Allowed for multi-section documents (MD025 disabled)
 
 ### General Standards
+
 * **Line endings**: Unix LF format enforced
 * **Trailing whitespace**: Automatically removed
 * **File size limits**: 1MB maximum for committed files
@@ -129,6 +136,7 @@ check-yaml .pre-commit-config.yaml
 ## Key Configuration Details
 
 ### Performance Optimization
+
 * `fail_fast: false` ensures all checks run even if some fail
 * Layered approach runs fastest checks first
 * Intelligent file exclusions reduce processing overhead
@@ -136,12 +144,14 @@ check-yaml .pre-commit-config.yaml
 ### Auto-fixing Capabilities
 
 Most formatting issues are automatically fixed:
+
 * Trailing whitespace removal
 * Line ending normalization
 * Code formatting (Black, clang-format, cmake-format)
 * End-of-file newline addition
 
 ### Security Features
+
 * Bandit security scanning for Python code
 * Large file detection to prevent accidental commits
 * ShellCheck for shell script security best practices
