@@ -324,22 +324,37 @@ print("test")
 
 ### YAML文件 (.yaml, .yml)
 
-#### 🔍 检查内容
-- **语法正确性**: 确保YAML语法无误
-- **缩进一致性**: 使用2空格缩进
-- **键值格式**: 冒号后空格要求
+#### ✅ Prettier自动修复
+
+| 格式项目 | 要求 | 自动修复效果 |
+|----------|------|--------------|
+| **缩进规范** | 统一2空格缩进 | 自动调整缩进层级 |
+| **键值格式** | 冒号后空格 | `key:value` → `key: value` |
+| **列表格式** | 统一列表缩进 | 自动对齐列表项 |
+| **数组格式** | 标准数组空格 | `["a","b"]` → `["a", "b"]` |
+| **注释位置** | 优化注释空格 | 调整注释位置和间距 |
 
 ```yaml
-# ✅ 正确格式
-version: "3.8"
-services:
-  web:
-    image: nginx
-    ports:
-      - "80:80"
-    environment:
-      - ENV=production
+# 修复前
+database:
+  host:localhost
+  port:5432
+  name   :   myapp
+tags:["production","web","nodejs"]
+
+# 修复后 (Prettier自动格式化)
+database:
+  host: localhost
+  port: 5432
+  name: myapp
+tags: ["production", "web", "nodejs"]
 ```
+
+### 🔍 YAML语法检查
+
+* **语法正确性**: 确保YAML语法无误
+* **结构验证**: 检查嵌套和层级关系
+* **类型一致性**: 验证数据类型正确性
 
 ### JSON文件 (.json)
 

@@ -1,0 +1,56 @@
+# 测试YAML格式问题 - 用于验证prettier自动修复功能
+
+# 缩进和空格问题
+services:
+  web:
+    image: nginx:latest
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - NODE_ENV=production
+      - DEBUG=false
+
+# 空格问题
+database:
+  host: localhost
+  port: 5432
+  name: myapp
+  user: admin
+
+# 列表格式不一致
+dependencies:
+  - express
+  - lodash
+  - moment
+
+# 键值对格式问题
+config:
+  timeout: 30
+  retries: 5
+  max_connections: 100
+
+# 注释位置问题
+api:
+  version: "1.0" # 版本信息
+  endpoints: # API端点列表
+    - /users
+    - /posts
+    - /comments
+
+# 布尔值和数字格式
+features:
+  enabled: true
+  debug: false
+  port: 3000
+  timeout: 30.5
+
+# 多行字符串
+description: >
+  这是一个多行描述
+  包含多个段落
+  需要保持格式
+
+# 数组格式问题
+tags: ["production", "web", "nodejs"]
+categories: ["api", "service"]

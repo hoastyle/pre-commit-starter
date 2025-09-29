@@ -186,7 +186,7 @@ pre-commit run --files 文件名
 * ⚡ **C/C++文件**: clang-format格式化、头文件检查
 * 🐚 **Shell脚本**: ShellCheck语法和最佳实践检查
 * 📝 **Markdown文件**: markdownlint格式检查和自动修复
-* 📄 **配置文件**: YAML/JSON语法验证、CMake格式化
+* 📄 **配置文件**: YAML自动格式化、JSON语法验证、CMake格式化
 * 🚫 **排除规则**: 第三方库和特定文件类型排除
 * 📊 **性能指标**: 90%+自动修复率、<30秒检查时间
 
