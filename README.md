@@ -1,11 +1,11 @@
-# Pre-commit Hook 测试项目
+# Pre-commit Starter
 
 [![Pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)
 [![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://python.org)
 [![Shell](https://img.shields.io/badge/Shell-Bash-green.svg)](https://www.gnu.org/software/bash/)
 [![Markdown](https://img.shields.io/badge/Markdown-Linted-blue.svg)](https://github.com/DavidAnson/markdownlint)
 
-一个全面的pre-commit hook配置和测试项目，支持多语言代码质量检查、自动格式化和安全扫描。
+一个功能完整的pre-commit启动器，帮助其他项目快速建立企业级代码质量检查体系。支持多语言代码质量检查、自动格式化和安全扫描。
 
 ## ✨ 特性
 
@@ -19,7 +19,7 @@
 ## 📂 项目结构
 
 ```text
-pre-commit-test/
+pre-commit-starter/
 ├── .pre-commit-config.yaml    # 主配置文件（6层架构）
 ├── .markdownlint.yaml         # Markdown规则配置
 ├── setup_precommit.sh         # 一键部署脚本
@@ -40,14 +40,14 @@ pre-commit-test/
 ```bash
 # 克隆此仓库
 git clone <repository-url>
-cd pre-commit-test
+cd pre-commit-starter
 
 # 部署到其他项目
 ./setup_precommit.sh /path/to/your/project
 
 # 或在目标项目目录下运行
 cd /path/to/your/project
-/path/to/pre-commit-test/setup_precommit.sh
+/path/to/pre-commit-starter/setup_precommit.sh
 ```
 
 ### 方式二：在本项目中测试
@@ -58,7 +58,7 @@ pip install pre-commit
 
 # 克隆项目
 git clone <repository-url>
-cd pre-commit-test
+cd pre-commit-starter
 
 # 安装hooks
 pre-commit install
@@ -280,7 +280,7 @@ MD007:
 ```bash
 # 一键安装并测试
 git clone <repository-url>
-cd pre-commit-test
+cd pre-commit-starter
 pre-commit install
 ./run_tests.sh
 ```

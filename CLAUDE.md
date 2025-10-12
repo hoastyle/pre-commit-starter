@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository Purpose
 
-This is a pre-commit hook configuration and testing repository designed to implement comprehensive code quality checks across multiple languages (C/C++, Python, Shell, CMake, Markdown, YAML, JSON). The project focuses on automated code formatting, validation, and security scanning with intelligent file exclusions.
+This is pre-commit-starter, a comprehensive pre-commit starter kit designed to help other projects quickly establish enterprise-level code quality checks across multiple languages (C/C++, Python, Shell, CMake, Markdown, YAML, JSON). The project focuses on automated code formatting, validation, and security scanning with intelligent file exclusions.
 
 ## Key Architecture Components
 

@@ -1,6 +1,7 @@
-# iCrane2 Pre-commit Configuration
+# Pre-commit Starter Configuration
 # 基于 PRD.md 需求文档完全重写
 # 设计原则: 性能优先、自动修复、分层检查、智能排除
+# 项目定位: 帮助其他项目快速建立企业级代码质量检查体系
 
 repos:
   # ===========================================

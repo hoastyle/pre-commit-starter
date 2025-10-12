@@ -77,14 +77,14 @@ cd /path/to/your/new/project
 git init
 
 # 运行部署脚本
-/path/to/pre-commit-test/setup_precommit.sh
+/path/to/pre-commit-starter/setup_precommit.sh
 ```
 
 ### 为现有项目部署
 
 ```bash
 # 直接指定项目路径
-/path/to/pre-commit-test/setup_precommit.sh /path/to/existing/project
+/path/to/pre-commit-starter/setup_precommit.sh /path/to/existing/project
 ```
 
 ## 部署后使用

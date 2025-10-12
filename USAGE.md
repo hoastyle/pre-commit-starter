@@ -9,7 +9,7 @@
 pip install pre-commit
 
 # 进入项目目录并安装hooks
-cd pre-commit-test
+cd pre-commit-starter
 pre-commit install
 
 # 验证安装
