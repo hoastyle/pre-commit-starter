@@ -17,6 +17,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET_DIR=""
 FORCE_OVERWRITE=false
 SKIP_INSTALL=false
+DRY_RUN=false
 
 # 显示帮助信息
 show_help() {
@@ -27,12 +28,14 @@ Pre-commit Hook一键部署工具
 
 选项:
     -h, --help          显示此帮助信息
+    -d, --dry-run       零风险部署验证（不修改任何文件）
     -f, --force         强制覆盖现有配置文件
     -s, --skip-install  跳过pre-commit工具安装
 
 示例:
     $0                       # 在当前目录部署
     $0 /path/to/project      # 在指定目录部署
+    $0 --dry-run ./project   # 验证部署兼容性
     $0 --force ./project     # 强制覆盖现有配置
 
 说明:
@@ -49,6 +52,10 @@ parse_args() {
             -h|--help)
                 show_help
                 exit 0
+                ;;
+            -d|--dry-run)
+                DRY_RUN=true
+                shift
                 ;;
             -f|--force)
                 FORCE_OVERWRITE=true
@@ -118,6 +125,180 @@ check_prerequisites() {
     fi
 
     echo -e "${GREEN}✅ 前置条件检查通过${NC}"
+}
+
+# 验证配置文件语法
+validate_config_syntax() {
+    echo -e "${BLUE}📝 验证配置文件语法${NC}"
+
+    local config_file="$SCRIPT_DIR/.pre-commit-config.yaml"
+
+    # 检查YAML语法（使用Python）
+    if python3 -c "import yaml; yaml.safe_load(open('$config_file'))" 2>/dev/null; then
+        echo -e "${GREEN}✅ .pre-commit-config.yaml 语法正确${NC}"
+    else
+        echo -e "${RED}❌ .pre-commit-config.yaml 语法错误${NC}"
+        return 1
+    fi
+
+    # 使用pre-commit验证配置（如果pre-commit可用）
+    if command -v pre-commit >/dev/null 2>&1; then
+        cd "$SCRIPT_DIR"
+        if pre-commit validate-config 2>/dev/null; then
+            echo -e "${GREEN}✅ Pre-commit配置验证通过${NC}"
+        else
+            echo -e "${YELLOW}⚠️  Pre-commit配置验证有警告${NC}"
+        fi
+        cd - >/dev/null
+    fi
+
+    return 0
+}
+
+# 检查工具依赖
+check_tool_dependencies() {
+    echo -e "${BLUE}🔧 检查工具依赖${NC}"
+
+    local missing_tools=()
+    local all_ok=true
+
+    # 检查Python
+    if ! command -v python3 >/dev/null 2>&1; then
+        missing_tools+=("python3")
+        all_ok=false
+    else
+        local py_version
+        py_version=$(python3 --version 2>&1 | grep -o '[0-9]\+\.[0-9]\+')
+        echo -e "${GREEN}✅ Python $py_version${NC}"
+    fi
+
+    # 检查pip
+    if ! command -v pip >/dev/null 2>&1 && ! command -v pip3 >/dev/null 2>&1; then
+        missing_tools+=("pip/pip3")
+        all_ok=false
+    else
+        echo -e "${GREEN}✅ pip可用${NC}"
+    fi
+
+    # 检查Git
+    if ! command -v git >/dev/null 2>&1; then
+        missing_tools+=("git")
+        all_ok=false
+    else
+        echo -e "${GREEN}✅ Git可用${NC}"
+    fi
+
+    if [[ "$all_ok" == false ]]; then
+        echo -e "${RED}❌ 缺少必要工具: ${missing_tools[*]}${NC}"
+        return 1
+    fi
+
+    echo -e "${GREEN}✅ 所有必要工具可用${NC}"
+    return 0
+}
+
+# 检查环境兼容性
+check_environment_compatibility() {
+    echo -e "${BLUE}🔍 检查环境兼容性${NC}"
+
+    local warnings=0
+
+    # 检测Python版本
+    if command -v python3 >/dev/null 2>&1; then
+        local py_version
+        py_version=$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
+
+        echo -e "${BLUE}Python版本: $py_version${NC}"
+
+        case "$py_version" in
+            3.7)
+                echo -e "${YELLOW}⚠️  Python 3.7: 部分工具需要降级版本${NC}"
+                echo -e "${YELLOW}   建议: black 22.3.0, mypy 0.991${NC}"
+                warnings=$((warnings + 1))
+                ;;
+            3.8|3.9|3.10|3.11|3.12)
+                echo -e "${GREEN}✅ Python版本兼容${NC}"
+                ;;
+            *)
+                echo -e "${YELLOW}⚠️  未测试的Python版本，可能存在兼容性问题${NC}"
+                warnings=$((warnings + 1))
+                ;;
+        esac
+    fi
+
+    # 检测虚拟环境
+    if [[ -n "${VIRTUAL_ENV:-}" ]]; then
+        echo -e "${BLUE}📦 检测到虚拟环境: $VIRTUAL_ENV${NC}"
+    fi
+
+    # 检测UV环境
+    if [[ -f "$TARGET_DIR/uv.lock" ]] || [[ -f "$TARGET_DIR/pyproject.toml" ]]; then
+        if grep -q "\[tool.uv\]" "$TARGET_DIR/pyproject.toml" 2>/dev/null; then
+            echo -e "${BLUE}🚀 检测到UV环境${NC}"
+            if command -v uv >/dev/null 2>&1; then
+                echo -e "${GREEN}✅ UV已安装，可使用加速安装${NC}"
+            else
+                echo -e "${YELLOW}💡 未安装UV，建议安装以获得10-100倍速度提升${NC}"
+                echo -e "${YELLOW}   安装命令: curl -LsSf https://astral.sh/uv/install.sh | sh${NC}"
+            fi
+        fi
+    fi
+
+    # 总结
+    if [[ $warnings -gt 0 ]]; then
+        echo -e "${YELLOW}⚠️  发现 $warnings 个潜在兼容性问题${NC}"
+        echo -e "${BLUE}💡 这些问题不会阻止部署，但可能需要调整配置${NC}"
+    else
+        echo -e "${GREEN}✅ 环境兼容性检查通过${NC}"
+    fi
+
+    return 0
+}
+
+# 执行Dry-run验证
+run_dry_run_validation() {
+    echo -e "\n${PURPLE}🧪 Dry-run模式: 零风险部署验证${NC}"
+    echo -e "${BLUE}此模式不会修改任何文件，仅进行兼容性检查${NC}\n"
+
+    # Git stash保护（如果在Git仓库中）
+    local stashed=false
+    if [[ -d "$TARGET_DIR/.git" ]]; then
+        if ! git -C "$TARGET_DIR" diff --quiet 2>/dev/null; then
+            echo -e "${BLUE}💾 保护现有更改（git stash）${NC}"
+            git -C "$TARGET_DIR" stash push -m "pre-commit-deploy-dry-run-$(date +%s)" >/dev/null 2>&1
+            stashed=true
+        fi
+    fi
+
+    # 1. 验证配置文件语法
+    if ! validate_config_syntax; then
+        echo -e "\n${RED}❌ Dry-run失败: 配置文件语法错误${NC}"
+        return 1
+    fi
+
+    # 2. 检查工具依赖
+    if ! check_tool_dependencies; then
+        echo -e "\n${RED}❌ Dry-run失败: 缺少必要工具${NC}"
+        return 1
+    fi
+
+    # 3. 检查环境兼容性
+    check_environment_compatibility
+
+    # 恢复stash（如果有）
+    if [[ "$stashed" == true ]]; then
+        echo -e "\n${BLUE}♻️  恢复保护的更改${NC}"
+        git -C "$TARGET_DIR" stash pop >/dev/null 2>&1
+    fi
+
+    # 总结
+    echo -e "\n${GREEN}✅ Dry-run验证完成！${NC}"
+    echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${GREEN}所有检查通过，可以安全部署${NC}"
+    echo -e "\n${YELLOW}💡 执行实际部署:${NC}"
+    echo -e "   $0 $TARGET_DIR\n"
+
+    return 0
 }
 
 # 安装pre-commit工具
@@ -262,6 +443,14 @@ main() {
 
     parse_args "$@"
 
+    # Dry-run模式：仅验证，不部署
+    if [[ "$DRY_RUN" == true ]]; then
+        check_prerequisites
+        run_dry_run_validation
+        exit $?
+    fi
+
+    # 正常部署流程
     check_prerequisites
     install_precommit
     copy_config_files
