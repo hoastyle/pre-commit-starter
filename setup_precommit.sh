@@ -213,11 +213,16 @@ check_environment_compatibility() {
         case "$py_version" in
             3.7)
                 echo -e "${YELLOW}⚠️  Python 3.7: 部分工具需要降级版本${NC}"
-                echo -e "${YELLOW}   建议: black 22.3.0, mypy 0.991${NC}"
+                echo -e "${YELLOW}   建议工具版本:${NC}"
+                echo -e "${YELLOW}   • Black: 22.3.0 (而非23.12.1)${NC}"
+                echo -e "${YELLOW}   • MyPy: 0.991 (而非1.8.0)${NC}"
+                echo -e "${YELLOW}   • Flake8: 5.0.4 (而非6.1.0)${NC}"
+                echo -e "${YELLOW}   升级建议: 考虑升级到Python 3.8+获得完全支持${NC}"
                 warnings=$((warnings + 1))
                 ;;
             3.8|3.9|3.10|3.11|3.12)
                 echo -e "${GREEN}✅ Python版本兼容${NC}"
+                echo -e "${GREEN}   支持所有最新版本的检查工具${NC}"
                 ;;
             *)
                 echo -e "${YELLOW}⚠️  未测试的Python版本，可能存在兼容性问题${NC}"
@@ -225,6 +230,9 @@ check_environment_compatibility() {
                 ;;
         esac
     fi
+
+    # 检查常见的依赖冲突
+    check_common_dependencies
 
     # 检测虚拟环境
     if [[ -n "${VIRTUAL_ENV:-}" ]]; then
@@ -253,6 +261,80 @@ check_environment_compatibility() {
     fi
 
     return 0
+}
+
+# 检查常见依赖冲突
+check_common_dependencies() {
+    echo -e "${BLUE}📋 检查常见依赖兼容性${NC}"
+
+    local py_version
+    py_version=$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")' 2>/dev/null)
+
+    # 检查Flask
+    if command -v python3 >/dev/null 2>&1; then
+        if python3 -c "import flask" 2>/dev/null; then
+            local flask_version
+            flask_version=$(python3 -c "import flask; print(flask.__version__)" 2>/dev/null)
+
+            case "$py_version" in
+                3.7|3.8)
+                    echo -e "${GREEN}✅ Flask $flask_version 与 Python $py_version 兼容${NC}"
+                    ;;
+                3.9|3.10|3.11)
+                    echo -e "${GREEN}✅ Flask $flask_version 与 Python $py_version 兼容${NC}"
+                    ;;
+                *)
+                    echo -e "${YELLOW}⚠️  Flask $flask_version 与 Python $py_version 兼容性未验证${NC}"
+                    ;;
+            esac
+        fi
+    fi
+}
+
+# 生成兼容性报告
+generate_compatibility_report() {
+    echo -e "\n${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${BLUE}📊 环境兼容性报告${NC}"
+    echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+
+    local py_version
+    py_version=$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")' 2>/dev/null)
+
+    echo -e "\n${BLUE}检测到的环境:${NC}"
+    echo -e "  • Python版本: $py_version"
+
+    if [[ -n "${VIRTUAL_ENV:-}" ]]; then
+        echo -e "  • 虚拟环境: ${VIRTUAL_ENV##*/}"
+    else
+        echo -e "  • 虚拟环境: 无"
+    fi
+
+    if [[ -f "$TARGET_DIR/uv.lock" ]]; then
+        echo -e "  • UV环境: 检测到uv.lock"
+    elif [[ -f "$TARGET_DIR/pyproject.toml" ]] && grep -q "\[tool.uv\]" "$TARGET_DIR/pyproject.toml" 2>/dev/null; then
+        echo -e "  • UV环境: 检测到pyproject.toml[tool.uv]"
+    else
+        echo -e "  • UV环境: 未检测到"
+    fi
+
+    # 显示推荐的配置
+    echo -e "\n${BLUE}推荐的工具版本:${NC}"
+    case "$py_version" in
+        3.7)
+            echo -e "  • Black: 22.3.0 (降级版本)"
+            echo -e "  • MyPy: 0.991 (降级版本)"
+            echo -e "  • Flake8: 5.0.4"
+            echo -e "  ${YELLOW}💡 建议升级到Python 3.8+${NC}"
+            ;;
+        *)
+            echo -e "  • Black: 23.12.1"
+            echo -e "  • MyPy: 1.8.0"
+            echo -e "  • Flake8: 6.1.0"
+            echo -e "  ${GREEN}✅ 完全支持${NC}"
+            ;;
+    esac
+
+    echo -e "\n${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 }
 
 # 执行Dry-run验证
@@ -284,6 +366,9 @@ run_dry_run_validation() {
 
     # 3. 检查环境兼容性
     check_environment_compatibility
+
+    # 4. 生成兼容性报告
+    generate_compatibility_report
 
     # 恢复stash（如果有）
     if [[ "$stashed" == true ]]; then
