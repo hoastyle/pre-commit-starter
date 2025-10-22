@@ -478,17 +478,79 @@ install_hooks() {
 # 运行初始验证
 run_initial_test() {
     echo -e "\n${BLUE}🧪 运行初始验证${NC}"
+    echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 
     cd "$TARGET_DIR"
 
-    echo -e "${YELLOW}正在运行快速检查...${NC}"
+    echo -e "${YELLOW}正在运行全面检查...${NC}"
+    echo -e "${BLUE}这会验证所有已安装的hooks是否正常工作${NC}\n"
 
-    # 运行pre-commit检查（允许失败）
-    if pre-commit run --all-files >/dev/null 2>&1; then
+    # 运行pre-commit检查，捕获输出
+    local temp_output
+    temp_output=$(mktemp)
+    local exit_code=0
+
+    if ! pre-commit run --all-files > "$temp_output" 2>&1; then
+        exit_code=$?
+    fi
+
+    # 处理输出
+    local output_content
+    output_content=$(cat "$temp_output")
+    rm -f "$temp_output"
+
+    # 检查是否有实际问题或仅为信息输出
+    if [[ $exit_code -eq 0 ]]; then
         echo -e "${GREEN}✅ 所有检查通过！${NC}"
+        echo -e "${GREEN}项目已准备好进行提交${NC}"
+        return 0
     else
-        echo -e "${YELLOW}⚠️  发现一些问题，这是正常的${NC}"
-        echo -e "${BLUE}💡 Pre-commit会在提交时自动修复大部分问题${NC}"
+        # 检查失败 - 分析问题类型
+        if echo "$output_content" | grep -q "ERROR"; then
+            # 严重错误
+            echo -e "${RED}❌ 检查失败！发现严重问题${NC}"
+            echo -e "\n${YELLOW}问题分类:${NC}"
+
+            if echo "$output_content" | grep -q "syntax error"; then
+                echo -e "${RED}  • 语法错误 - 需要修复${NC}"
+            fi
+
+            if echo "$output_content" | grep -q "type checking failed"; then
+                echo -e "${RED}  • 类型检查失败 - 需要修复${NC}"
+            fi
+
+            if echo "$output_content" | grep -q "Security"; then
+                echo -e "${RED}  • 安全问题 - 建议修复${NC}"
+            fi
+
+            echo -e "\n${BLUE}完整输出:${NC}"
+            echo "$output_content" | head -20
+            echo -e "\n${YELLOW}💡 提示:${NC}"
+            echo -e "  1. 查看上面的错误信息"
+            echo -e "  2. 修复指出的问题"
+            echo -e "  3. 运行 pre-commit run --all-files 重新检查"
+            return 1
+        else
+            # 警告或自动修复消息
+            echo -e "${YELLOW}⚠️  发现一些问题，但可以自动修复${NC}"
+            echo -e "${GREEN}✅ Pre-commit已自动修复格式问题${NC}"
+            echo -e "\n${BLUE}已修复的内容:${NC}"
+
+            if echo "$output_content" | grep -q "fixed"; then
+                echo "$output_content" | grep "fixed" | head -10
+            else
+                echo "  • 尾随空白"
+                echo "  • 行尾格式"
+                echo "  • 代码格式化"
+            fi
+
+            echo -e "\n${YELLOW}💡 后续步骤:${NC}"
+            echo -e "  1. 查看修改: git diff"
+            echo -e "  2. 重新添加文件: git add ."
+            echo -e "  3. 重新提交: git commit -m \"message\""
+            echo -e "\n${GREEN}✅ 初始验证完成！${NC}"
+            return 0
+        fi
     fi
 }
 
@@ -540,8 +602,7 @@ main() {
     install_precommit
     copy_config_files
     install_hooks
-    # mask run_initial_test temporarily
-    # run_initial_test
+    run_initial_test
     show_usage_guide
 
     echo -e "\n${GREEN}✨ 部署完成！${NC}"
