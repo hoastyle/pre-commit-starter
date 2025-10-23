@@ -23,12 +23,16 @@ pre-commit-starter/
 ├── .pre-commit-config.yaml    # 主配置文件（6层架构）
 ├── .markdownlint.yaml         # Markdown规则配置
 ├── setup_precommit.sh         # 一键部署脚本
-├── DEPLOY.md                  # 部署工具使用说明
-├── FILE_STANDARDS.md          # 文件标准和质量要求
-├── PRD.md                     # 项目需求文档
-├── PLANNING.md                # 技术规划文档
+├── docs/                      # 文档目录
+│   ├── DEPLOY.md              # 部署工具使用说明
+│   ├── USAGE.md               # 详细使用说明
+│   ├── TROUBLESHOOTING.md     # 故障排除指南
+│   ├── FILE_STANDARDS.md      # 文件标准和质量要求
+│   ├── PLANNING.md            # 技术规划文档
+│   ├── TASK.md                # 任务追踪
+│   ├── CONTEXT.md             # 项目上下文
+│   └── PRD.md                 # 项目需求文档
 ├── CLAUDE.md                  # AI助手指导文档
-├── USAGE.md                   # 详细使用说明
 ├── README.md                  # 项目概述（本文件）
 └── run_tests_enhanced.sh      # 完整测试验证脚本
 ```
@@ -154,7 +158,7 @@ pre-commit run --files 文件名
 * ✅ 在目标项目中安装hooks
 * ✅ 运行初始验证确保配置可用
 
-详细使用说明请参考：[DEPLOY.md](./DEPLOY.md)
+详细使用说明请参考：[DEPLOY.md](./docs/DEPLOY.md)
 
 ## 🧪 测试验证
 
@@ -178,7 +182,7 @@ pre-commit run --files 文件名
 
 本项目对不同类型文件有严格的质量要求，详细说明请参考：
 
-### 📖 [FILE_STANDARDS.md](./FILE_STANDARDS.md) - 完整文件标准文档
+### 📖 [FILE_STANDARDS.md](./docs/FILE_STANDARDS.md) - 完整文件标准文档
 
 包含以下内容：
 
@@ -207,11 +211,11 @@ pre-commit run --files 文件名
 
 ## 📚 文档资源
 
-* **[USAGE.md](./USAGE.md)** - 详细使用说明和最佳实践
-* **[TROUBLESHOOTING.md](./TROUBLESHOOTING.md)** - 完整故障排除指南（v2.0新增）
-* **[PLANNING.md](./PLANNING.md)** - 技术架构和设计决策
+* **[USAGE.md](./docs/USAGE.md)** - 详细使用说明和最佳实践
+* **[TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md)** - 完整故障排除指南（v2.0新增）
+* **[PLANNING.md](./docs/PLANNING.md)** - 技术架构和设计决策
 * **[CLAUDE.md](./CLAUDE.md)** - AI助手开发指导
-* **[PRD.md](./PRD.md)** - 项目需求文档（中文）
+* **[PRD.md](./docs/PRD.md)** - 项目需求文档（中文）
 
 ## 🔧 定制化配置
 
@@ -280,9 +284,9 @@ MD007:
 
 ### 获取帮助
 
-* 📖 **[TROUBLESHOOTING.md](./TROUBLESHOOTING.md)** - 完整故障排除指南（14个问题诊断）
+* 📖 **[TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md)** - 完整故障排除指南（14个问题诊断）
 * 运行 `./run_tests.sh` 获取详细诊断信息
-* 查看 `USAGE.md` 中的详细使用说明
+* 查看 `docs/USAGE.md` 中的详细使用说明
 * 检查各工具的具体错误输出
 
 ## 🤝 贡献指南
