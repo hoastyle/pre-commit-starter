@@ -18,6 +18,28 @@ TARGET_DIR=""
 FORCE_OVERWRITE=false
 SKIP_INSTALL=false
 DRY_RUN=false
+BACKUP_FILE=""  # 用于保存备份文件路径，供回滚使用
+
+# 错误处理函数
+handle_deployment_error() {
+    local exit_code=$?
+    echo -e "\n${RED}❌ 部署过程发生错误！${NC}"
+
+    # 如果有备份文件，执行自动回滚
+    if [[ -n "$BACKUP_FILE" && -f "$BACKUP_FILE" ]]; then
+        echo -e "${YELLOW}🔄 检测到备份文件，开始自动回滚...${NC}"
+        if restore_backup_config "$BACKUP_FILE"; then
+            echo -e "${GREEN}✅ 配置已自动回滚到部署前状态${NC}"
+        else
+            echo -e "${RED}❌ 自动回滚失败，请手动恢复${NC}"
+            echo -e "${BLUE}💡 备份文件位置: $BACKUP_FILE${NC}"
+        fi
+    fi
+
+    echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${YELLOW}部署失败。请检查错误信息并重试。${NC}"
+    exit $exit_code
+}
 
 # 显示帮助信息
 show_help() {
@@ -437,6 +459,70 @@ backup_existing_config() {
     return 0
 }
 
+# 恢复备份配置文件
+restore_backup_config() {
+    local backup_file="$1"
+    local original_file="${backup_file%%.backup.*}"
+
+    if [[ ! -f "$backup_file" ]]; then
+        echo -e "${RED}❌ 备份文件不存在: $backup_file${NC}"
+        return 1
+    fi
+
+    echo -e "${YELLOW}🔄 恢复备份配置...${NC}"
+    if cp "$backup_file" "$original_file"; then
+        echo -e "${GREEN}✅ 已恢复配置: $(basename "$original_file")${NC}"
+        echo -e "${BLUE}💡 备份文件保留: $(basename "$backup_file")${NC}"
+        return 0
+    else
+        echo -e "${RED}❌ 恢复配置失败${NC}"
+        return 1
+    fi
+}
+
+# 清理旧备份文件
+cleanup_old_backups() {
+    local config_file="$1"
+    local keep_count="${2:-5}"  # 默认保留最近5个备份
+    local backup_dir=$(dirname "$config_file")
+    local backup_pattern="$(basename "$config_file").backup.*"
+
+    echo -e "${BLUE}🧹 清理旧备份文件（保留最近${keep_count}个）${NC}"
+
+    # 查找所有备份文件，按时间排序
+    local backup_files
+    backup_files=$(ls -t "$backup_dir"/$backup_pattern 2>/dev/null)
+
+    if [[ -z "$backup_files" ]]; then
+        echo -e "${BLUE}📝 无备份文件需要清理${NC}"
+        return 0
+    fi
+
+    # 计算备份文件数量
+    local total_count
+    total_count=$(echo "$backup_files" | wc -l)
+
+    if [[ $total_count -le $keep_count ]]; then
+        echo -e "${GREEN}✅ 备份文件数量合理（${total_count}个）${NC}"
+        return 0
+    fi
+
+    # 删除超出保留数量的旧备份
+    local delete_count=$((total_count - keep_count))
+    echo -e "${YELLOW}🗑️  删除${delete_count}个旧备份...${NC}"
+
+    echo "$backup_files" | tail -n "$delete_count" | while read -r old_backup; do
+        if rm -f "$old_backup"; then
+            echo -e "  ${GREEN}✓${NC} 已删除: $(basename "$old_backup")"
+        else
+            echo -e "  ${RED}✗${NC} 删除失败: $(basename "$old_backup")"
+        fi
+    done
+
+    echo -e "${GREEN}✅ 备份清理完成${NC}"
+    return 0
+}
+
 # 合并pre-commit配置文件（使用Python）
 merge_precommit_configs() {
     local source_config="$1"
@@ -601,6 +687,7 @@ copy_config_files() {
                     # 智能合并
                     echo -e "${BLUE}🔀 执行智能合并...${NC}"
                     backup_file=$(backup_existing_config "$config_file")
+                    BACKUP_FILE="$backup_file"  # 保存全局备份路径供错误处理使用
 
                     # 准备临时合并文件
                     local merged_temp="$TARGET_DIR/.pre-commit-config.merged.tmp"
@@ -626,7 +713,8 @@ copy_config_files() {
                     ;;
                 2)
                     # 完全覆盖
-                    backup_existing_config "$config_file"
+                    backup_file=$(backup_existing_config "$config_file")
+                    BACKUP_FILE="$backup_file"  # 保存全局备份路径供错误处理使用
                     if cp "$SCRIPT_DIR/.pre-commit-config.yaml" "$config_file"; then
                         echo -e "${GREEN}✅ 已覆盖 .pre-commit-config.yaml${NC}"
                     else
@@ -807,6 +895,9 @@ main() {
         exit $?
     fi
 
+    # 设置错误trap - 部署过程中任何错误都会触发自动回滚
+    trap 'handle_deployment_error' ERR
+
     # 正常部署流程
     check_prerequisites
     install_precommit
@@ -815,7 +906,16 @@ main() {
     run_initial_test
     show_usage_guide
 
+    # 部署成功，清理旧备份文件
+    if [[ -n "$BACKUP_FILE" ]]; then
+        local config_file="${BACKUP_FILE%%.backup.*}"
+        cleanup_old_backups "$config_file" 5
+    fi
+
     echo -e "\n${GREEN}✨ 部署完成！${NC}"
+
+    # 取消trap（部署成功）
+    trap - ERR
 }
 
 # 执行主函数
