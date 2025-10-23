@@ -247,34 +247,113 @@ detect_project_environment() {
     echo "$env_type"
 }
 
+# 检查uv.lock中的pre-commit版本
+check_uv_lock_version() {
+    local lock_file="$TARGET_DIR/uv.lock"
+    local parser_script="$SCRIPT_DIR/parse_uv_lock.py"
+
+    # 检查uv.lock文件是否存在
+    if [[ ! -f "$lock_file" ]]; then
+        echo -e "${BLUE}📋 uv.lock文件不存在，将使用最新版本${NC}"
+        LOCKED_PRECOMMIT_VERSION=""
+        return 1
+    fi
+
+    echo -e "\n${BLUE}🔍 检查uv.lock中的pre-commit版本...${NC}"
+
+    # 检查解析脚本是否存在
+    if [[ ! -f "$parser_script" ]]; then
+        echo -e "${YELLOW}⚠️  parse_uv_lock.py不存在，跳过版本锁定检查${NC}"
+        LOCKED_PRECOMMIT_VERSION=""
+        return 1
+    fi
+
+    # 使用parse_uv_lock.py解析版本
+    local parse_result
+    parse_result=$(python3 "$parser_script" "$TARGET_DIR" --json 2>/dev/null)
+    if [[ $? -ne 0 ]]; then
+        echo -e "${YELLOW}⚠️  解析uv.lock失败，将使用最新版本${NC}"
+        LOCKED_PRECOMMIT_VERSION=""
+        return 1
+    fi
+
+    # 提取pre-commit版本
+    LOCKED_PRECOMMIT_VERSION=$(echo "$parse_result" | python3 -c "import sys, json; data = json.load(sys.stdin); print(data.get('pre_commit_version', ''))" 2>/dev/null)
+
+    if [[ -n "$LOCKED_PRECOMMIT_VERSION" ]]; then
+        echo -e "${GREEN}✅ 检测到锁定版本: pre-commit ${LOCKED_PRECOMMIT_VERSION}${NC}"
+        echo -e "${CYAN}💡 将使用锁定版本以保持环境一致性${NC}"
+        return 0
+    else
+        echo -e "${YELLOW}⚠️  uv.lock中未找到pre-commit，将使用最新版本${NC}"
+        echo -e "${CYAN}💡 建议运行: uv add --dev pre-commit${NC}"
+        LOCKED_PRECOMMIT_VERSION=""
+        return 1
+    fi
+}
+
 # 使用UV安装pre-commit
 install_precommit_with_uv() {
     echo -e "\n${CYAN}🚀 使用UV安装pre-commit${NC}"
 
+    # 检查uv.lock中的版本
+    check_uv_lock_version
+    local has_locked_version=$?
+
     # 尝试使用uv tool install (推荐方式)
     if uv tool list 2>/dev/null | grep -q "pre-commit"; then
         echo -e "${GREEN}✅ pre-commit已通过UV安装${NC}"
-        local version
-        version=$(uv tool run pre-commit --version 2>/dev/null | grep -o '[0-9]\+\.[0-9]\+\.[0-9]\+' || echo "未知")
-        echo -e "${BLUE}版本: $version${NC}"
+        local installed_version
+        installed_version=$(uv tool run pre-commit --version 2>/dev/null | grep -o '[0-9]\+\.[0-9]\+\.[0-9]\+' || echo "未知")
+        echo -e "${BLUE}当前版本: $installed_version${NC}"
+
+        # 如果有锁定版本，检查是否一致
+        if [[ $has_locked_version -eq 0 && -n "$LOCKED_PRECOMMIT_VERSION" ]]; then
+            if [[ "$installed_version" != "$LOCKED_PRECOMMIT_VERSION" ]]; then
+                echo -e "${YELLOW}⚠️  版本不匹配！${NC}"
+                echo -e "${YELLOW}   已安装: $installed_version${NC}"
+                echo -e "${YELLOW}   锁定版本: $LOCKED_PRECOMMIT_VERSION${NC}"
+                echo -e "${CYAN}💡 建议: 使用 'uv tool install pre-commit==$LOCKED_PRECOMMIT_VERSION' 更新到锁定版本${NC}"
+            else
+                echo -e "${GREEN}✅ 版本与uv.lock一致${NC}"
+            fi
+        fi
         return 0
     fi
 
     echo -e "${BLUE}正在通过UV安装pre-commit...${NC}"
 
+    # 构建安装命令（如果有锁定版本，使用指定版本）
+    local install_cmd="uv tool install pre-commit"
+    if [[ $has_locked_version -eq 0 && -n "$LOCKED_PRECOMMIT_VERSION" ]]; then
+        install_cmd="uv tool install pre-commit==$LOCKED_PRECOMMIT_VERSION"
+        echo -e "${CYAN}📌 使用锁定版本: $LOCKED_PRECOMMIT_VERSION${NC}"
+    fi
+
     # 使用uv tool install (隔离安装，推荐)
-    if uv tool install pre-commit; then
+    if $install_cmd; then
         echo -e "${GREEN}✅ pre-commit通过UV安装成功${NC}"
         local version
         version=$(uv tool run pre-commit --version 2>/dev/null | grep -o '[0-9]\+\.[0-9]\+\.[0-9]\+' || echo "未知")
-        echo -e "${BLUE}版本: $version${NC}"
+        echo -e "${BLUE}安装版本: $version${NC}"
+        if [[ $has_locked_version -eq 0 && -n "$LOCKED_PRECOMMIT_VERSION" ]]; then
+            echo -e "${GREEN}✅ 已尊重uv.lock中的版本锁定${NC}"
+        fi
         return 0
     else
         echo -e "${YELLOW}⚠️  uv tool install失败，尝试使用uv pip install${NC}"
 
         # 回退到uv pip install
-        if uv pip install pre-commit; then
+        local pip_install_cmd="uv pip install pre-commit"
+        if [[ $has_locked_version -eq 0 && -n "$LOCKED_PRECOMMIT_VERSION" ]]; then
+            pip_install_cmd="uv pip install pre-commit==$LOCKED_PRECOMMIT_VERSION"
+        fi
+
+        if $pip_install_cmd; then
             echo -e "${GREEN}✅ pre-commit通过UV pip安装成功${NC}"
+            if [[ $has_locked_version -eq 0 && -n "$LOCKED_PRECOMMIT_VERSION" ]]; then
+                echo -e "${GREEN}✅ 已尊重uv.lock中的版本锁定${NC}"
+            fi
             return 0
         else
             echo -e "${RED}❌ UV安装失败${NC}"
