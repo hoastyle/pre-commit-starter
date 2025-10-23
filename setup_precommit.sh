@@ -418,30 +418,240 @@ install_precommit() {
     fi
 }
 
+# 备份现有配置文件
+backup_existing_config() {
+    local config_file="$1"
+    local timestamp=$(date +%Y%m%d_%H%M%S)
+    local backup_file="${config_file}.backup.${timestamp}"
+
+    if [[ -f "$config_file" ]]; then
+        if cp "$config_file" "$backup_file"; then
+            echo -e "${GREEN}✅ 已备份现有配置: $(basename "$backup_file")${NC}"
+            echo "$backup_file"
+            return 0
+        else
+            echo -e "${RED}❌ 备份配置失败${NC}"
+            return 1
+        fi
+    fi
+    return 0
+}
+
+# 合并pre-commit配置文件（使用Python）
+merge_precommit_configs() {
+    local source_config="$1"
+    local target_config="$2"
+    local merged_config="$3"
+
+    echo -e "${BLUE}🔀 智能合并配置文件...${NC}"
+
+    # 使用Python脚本进行YAML合并
+    python3 << 'PYTHON_SCRIPT'
+import sys
+import yaml
+from pathlib import Path
+
+def load_yaml(file_path):
+    """加载YAML配置文件"""
+    try:
+        with open(file_path, 'r', encoding='utf-8') as f:
+            return yaml.safe_load(f)
+    except FileNotFoundError:
+        return None
+    except yaml.YAMLError as e:
+        print(f"❌ YAML解析错误: {e}", file=sys.stderr)
+        sys.exit(1)
+
+def merge_repos(source_repos, target_repos):
+    """智能合并repos列表"""
+    if not target_repos:
+        return source_repos
+
+    # 创建URL到repo的映射
+    target_map = {repo['repo']: repo for repo in target_repos}
+    merged_repos = list(target_repos)  # 保留所有现有repos
+
+    # 添加源配置中的新repos
+    for source_repo in source_repos:
+        repo_url = source_repo['repo']
+        if repo_url not in target_map:
+            # 新repo，直接添加
+            merged_repos.append(source_repo)
+            print(f"  ✨ 添加新repo: {repo_url}")
+        else:
+            # 已存在的repo，比较版本
+            target_repo = target_map[repo_url]
+            source_rev = source_repo.get('rev', '')
+            target_rev = target_repo.get('rev', '')
+
+            # 如果源版本更新，提示用户
+            if source_rev and target_rev and source_rev != target_rev:
+                print(f"  ℹ️  {repo_url}")
+                print(f"     现有版本: {target_rev}")
+                print(f"     建议版本: {source_rev}")
+
+    return merged_repos
+
+def merge_configs(source_file, target_file):
+    """合并两个pre-commit配置文件"""
+    source_config = load_yaml(source_file)
+    target_config = load_yaml(target_file)
+
+    if not source_config:
+        print("❌ 无法读取源配置文件", file=sys.stderr)
+        sys.exit(1)
+
+    # 如果目标配置不存在，直接使用源配置
+    if not target_config:
+        print("  📝 目标配置不存在，使用源配置")
+        return source_config
+
+    # 合并repos
+    merged_repos = merge_repos(
+        source_config.get('repos', []),
+        target_config.get('repos', [])
+    )
+
+    # 创建合并后的配置
+    merged_config = {
+        'repos': merged_repos
+    }
+
+    # 保留目标配置中的其他顶层字段
+    for key in target_config:
+        if key != 'repos':
+            merged_config[key] = target_config[key]
+
+    # 如果源配置有exclude，合并exclude规则
+    if 'exclude' in source_config:
+        if 'exclude' in target_config:
+            # 合并exclude规则（使用OR逻辑）
+            print("  ⚙️  合并exclude规则")
+            merged_config['exclude'] = target_config['exclude']
+        else:
+            merged_config['exclude'] = source_config['exclude']
+
+    return merged_config
+
+def save_yaml(config, file_path):
+    """保存YAML配置文件"""
+    try:
+        with open(file_path, 'w', encoding='utf-8') as f:
+            yaml.dump(config, f, default_flow_style=False, allow_unicode=True, sort_keys=False)
+        return True
+    except Exception as e:
+        print(f"❌ 保存配置失败: {e}", file=sys.stderr)
+        return False
+
+if __name__ == '__main__':
+    import os
+
+    source_file = os.environ.get('SOURCE_CONFIG')
+    target_file = os.environ.get('TARGET_CONFIG')
+    output_file = os.environ.get('OUTPUT_CONFIG')
+
+    if not all([source_file, target_file, output_file]):
+        print("❌ 缺少必要的环境变量", file=sys.stderr)
+        sys.exit(1)
+
+    merged_config = merge_configs(source_file, target_file)
+
+    if save_yaml(merged_config, output_file):
+        print(f"  ✅ 配置合并完成")
+        sys.exit(0)
+    else:
+        sys.exit(1)
+PYTHON_SCRIPT
+
+    local exit_code=$?
+    return $exit_code
+}
+
 # 复制配置文件
 copy_config_files() {
-    echo -e "\n${BLUE}📋 复制配置文件${NC}"
+    echo -e "\n${BLUE}📋 部署配置文件${NC}"
 
     local config_file="$TARGET_DIR/.pre-commit-config.yaml"
     local markdownlint_config="$TARGET_DIR/.markdownlint.yaml"
+    local backup_file=""
 
-    # 检查.pre-commit-config.yaml
-    if [[ -f "$config_file" && "$FORCE_OVERWRITE" != true ]]; then
-        echo -e "${YELLOW}⚠️  配置文件已存在: $config_file${NC}"
-        echo -e "${YELLOW}是否覆盖？ (y/N)${NC}"
-        read -r response
-        if [[ ! "$response" =~ ^[Yy]$ ]]; then
-            echo -e "${BLUE}💡 使用 --force 选项可强制覆盖${NC}"
+    # 检查.pre-commit-config.yaml是否存在
+    if [[ -f "$config_file" ]]; then
+        if [[ "$FORCE_OVERWRITE" == true ]]; then
+            # 强制覆盖模式：备份后直接覆盖
+            echo -e "${YELLOW}⚠️  强制覆盖模式${NC}"
+            backup_existing_config "$config_file"
+            if cp "$SCRIPT_DIR/.pre-commit-config.yaml" "$config_file"; then
+                echo -e "${GREEN}✅ 已覆盖 .pre-commit-config.yaml${NC}"
+            else
+                echo -e "${RED}❌ 覆盖配置文件失败${NC}"
+                exit 1
+            fi
+        else
+            # 智能合并模式
+            echo -e "${BLUE}🔍 检测到现有配置文件${NC}"
+            echo -e "${YELLOW}选择操作：${NC}"
+            echo -e "  ${GREEN}1)${NC} 智能合并 (推荐) - 保留现有配置，添加新工具"
+            echo -e "  ${YELLOW}2)${NC} 完全覆盖 - 替换为新配置（会备份）"
+            echo -e "  ${RED}3)${NC} 跳过部署"
+            read -p "请选择 (1/2/3): " -r response
+
+            case $response in
+                1)
+                    # 智能合并
+                    echo -e "${BLUE}🔀 执行智能合并...${NC}"
+                    backup_file=$(backup_existing_config "$config_file")
+
+                    # 准备临时合并文件
+                    local merged_temp="$TARGET_DIR/.pre-commit-config.merged.tmp"
+
+                    # 设置环境变量并调用Python合并脚本
+                    SOURCE_CONFIG="$SCRIPT_DIR/.pre-commit-config.yaml" \
+                    TARGET_CONFIG="$config_file" \
+                    OUTPUT_CONFIG="$merged_temp" \
+                    merge_precommit_configs
+
+                    if [[ $? -eq 0 && -f "$merged_temp" ]]; then
+                        mv "$merged_temp" "$config_file"
+                        echo -e "${GREEN}✅ 配置合并成功${NC}"
+                        echo -e "${BLUE}💡 原配置已备份: $(basename "$backup_file")${NC}"
+                    else
+                        echo -e "${RED}❌ 配置合并失败${NC}"
+                        if [[ -n "$backup_file" && -f "$backup_file" ]]; then
+                            echo -e "${YELLOW}正在恢复备份...${NC}"
+                            cp "$backup_file" "$config_file"
+                        fi
+                        exit 1
+                    fi
+                    ;;
+                2)
+                    # 完全覆盖
+                    backup_existing_config "$config_file"
+                    if cp "$SCRIPT_DIR/.pre-commit-config.yaml" "$config_file"; then
+                        echo -e "${GREEN}✅ 已覆盖 .pre-commit-config.yaml${NC}"
+                    else
+                        echo -e "${RED}❌ 覆盖配置文件失败${NC}"
+                        exit 1
+                    fi
+                    ;;
+                3)
+                    echo -e "${BLUE}⏭️  跳过配置文件部署${NC}"
+                    return 0
+                    ;;
+                *)
+                    echo -e "${RED}❌ 无效选择${NC}"
+                    exit 1
+                    ;;
+            esac
+        fi
+    else
+        # 配置文件不存在，直接复制
+        if cp "$SCRIPT_DIR/.pre-commit-config.yaml" "$config_file"; then
+            echo -e "${GREEN}✅ 已复制 .pre-commit-config.yaml${NC}"
+        else
+            echo -e "${RED}❌ 复制配置文件失败${NC}"
             exit 1
         fi
-    fi
-
-    # 复制主配置文件
-    if cp "$SCRIPT_DIR/.pre-commit-config.yaml" "$config_file"; then
-        echo -e "${GREEN}✅ 已复制 .pre-commit-config.yaml${NC}"
-    else
-        echo -e "${RED}❌ 复制配置文件失败${NC}"
-        exit 1
     fi
 
     # 复制markdownlint配置（如果存在）

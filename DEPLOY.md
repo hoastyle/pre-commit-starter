@@ -25,8 +25,166 @@
 ### 参数说明
 
 * `-h, --help`: 显示帮助信息
+* `-d, --dry-run`: 零风险部署验证（不修改任何文件）
 * `-f, --force`: 强制覆盖现有配置文件
 * `-s, --skip-install`: 跳过pre-commit工具安装
+
+## 🆕 智能配置合并 (v2.0)
+
+### 合并策略
+
+当目标项目已有 `.pre-commit-config.yaml` 时，部署工具提供**三种处理方式**：
+
+#### 1. 智能合并 (推荐) ⭐
+
+**特点**:
+- ✅ 保留现有配置中的所有 repos
+- ✅ 添加新的 repos（基于 URL 去重）
+- ✅ 提示版本差异，由用户决定是否更新
+- ✅ 自动备份原配置（带时间戳）
+
+**工作原理**:
+```
+现有配置:
+  repos:
+    - repo: https://github.com/psf/black
+      rev: 23.3.0
+    - repo: https://github.com/user/custom-hook
+      rev: v1.0.0
+
+新配置:
+  repos:
+    - repo: https://github.com/psf/black
+      rev: 24.0.0
+    - repo: https://github.com/pycqa/flake8
+      rev: 6.1.0
+
+合并结果:
+  repos:
+    - repo: https://github.com/psf/black
+      rev: 23.3.0                    # 保留现有版本
+    - repo: https://github.com/user/custom-hook
+      rev: v1.0.0                    # 保留自定义hook
+    - repo: https://github.com/pycqa/flake8
+      rev: 6.1.0                     # 添加新repo
+
+  提示信息:
+    ℹ️  https://github.com/psf/black
+       现有版本: 23.3.0
+       建议版本: 24.0.0
+```
+
+**适用场景**:
+- 项目已有自定义 pre-commit hooks
+- 需要保留特定工具版本
+- 团队有版本管理策略
+
+#### 2. 完全覆盖
+
+**特点**:
+- ✅ 替换为标准配置
+- ✅ 自动备份原配置
+- ⚠️ 丢失所有自定义配置
+
+**适用场景**:
+- 配置文件损坏
+- 需要完全重置为标准配置
+- 确定不需要保留任何自定义
+
+#### 3. 跳过部署
+
+**特点**:
+- 保持现有配置不变
+- 不进行任何修改
+
+**适用场景**:
+- 只需要更新其他配置（如 markdownlint）
+- 手动管理 pre-commit 配置
+
+### 合并算法细节
+
+**Repos去重规则**:
+```python
+# 基于 repo URL 去重
+if repo_url in existing_repos:
+    # 保留现有配置
+    keep_existing_repo()
+    # 如果版本不同，提示用户
+    if versions_differ():
+        notify_user(existing_version, suggested_version)
+else:
+    # 新repo，直接添加
+    add_new_repo()
+```
+
+**Exclude规则合并**:
+- 如果目标配置有 `exclude` 字段，保留目标配置的规则
+- 否则，使用源配置的 `exclude` 规则
+
+**其他顶层字段**:
+- 保留目标配置中的所有自定义顶层字段
+- 仅合并 `repos` 列表
+
+### 备份机制
+
+**自动备份**:
+```bash
+.pre-commit-config.yaml.backup.20251023_143052
+```
+
+**备份内容**:
+- 原始配置文件完整内容
+- 包含时间戳（精确到秒）
+- 可用于手动回滚
+
+**清理建议**:
+```bash
+# 查看所有备份
+ls -lh .pre-commit-config.yaml.backup.*
+
+# 删除旧备份（保留最近3个）
+ls -t .pre-commit-config.yaml.backup.* | tail -n +4 | xargs rm -f
+```
+
+### 使用示例
+
+#### 场景1: 为已有配置的项目部署
+
+```bash
+./setup_precommit.sh /path/to/existing/project
+
+# 输出:
+📋 部署配置文件
+🔍 检测到现有配置文件
+选择操作：
+  1) 智能合并 (推荐) - 保留现有配置，添加新工具
+  2) 完全覆盖 - 替换为新配置（会备份）
+  3) 跳过部署
+请选择 (1/2/3): 1
+
+🔀 执行智能合并...
+✅ 已备份现有配置: .pre-commit-config.yaml.backup.20251023_143052
+🔀 智能合并配置文件...
+  ✨ 添加新repo: https://github.com/pycqa/flake8
+  ℹ️  https://github.com/psf/black
+     现有版本: 23.3.0
+     建议版本: 24.0.0
+  ✅ 配置合并完成
+✅ 配置合并成功
+💡 原配置已备份: .pre-commit-config.yaml.backup.20251023_143052
+```
+
+#### 场景2: 强制覆盖模式
+
+```bash
+./setup_precommit.sh --force /path/to/project
+
+# 输出:
+📋 部署配置文件
+⚠️  强制覆盖模式
+✅ 已备份现有配置: .pre-commit-config.yaml.backup.20251023_143105
+✅ 已覆盖 .pre-commit-config.yaml
+```
 
 ## 部署内容
 
