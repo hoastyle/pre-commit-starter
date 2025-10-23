@@ -1,26 +1,55 @@
 # Compatibility Configuration for Pre-commit Starter
 # 环境兼容性配置 - 定义Python版本与工具版本的对应关系
+#
+# 用途：
+#   - 为不同Python版本提供工具版本建议
+#   - 记录常见依赖的兼容性信息
+#   - 识别和解决版本冲突
+#   - 指导Python版本升级决策
+#
+# 使用方法：
+#   1. setup_precommit.sh自动读取此配置进行环境检测
+#   2. 根据检测到的Python版本，推荐相应的工具版本
+#   3. 提供版本冲突的诊断和解决建议
 
 created_date: "2025-10-23"
 last_updated: "2025-10-23"
-version: "1.0"
+version: "2.0"
 
 # Python版本与工具版本的兼容性矩阵
 tool_versions:
   python:
     "3.7":
+      # Python代码检查工具（降级版本）
       black: "22.3.0"
       mypy: "0.991"
       flake8: "5.0.4"
       bandit: "1.7.4"
+      # Pre-commit框架
+      pre_commit: "2.20.0"
+      # 其他工具（通用版本）
+      prettier: "2.8.8"
+      shellcheck: "0.9.0.6"
+      clang_format: "16.0.6"
+      cmake_format: "0.6.13"
+      markdownlint: "0.36.0"
       status: "downgrade"
-      notes: "部分工具需要降级版本以保证兼容性"
+      notes: "部分工具需要降级版本以保证兼容性，建议升级到Python 3.8+"
 
     "3.8":
+      # Python代码检查工具（标准版本）
       black: "23.12.1"
       mypy: "1.8.0"
       flake8: "6.1.0"
       bandit: "1.7.5"
+      # Pre-commit框架
+      pre_commit: "3.5.0"
+      # 其他工具（最新版本）
+      prettier: "3.0.3"
+      shellcheck: "0.9.0.6"
+      clang_format: "16.0.6"
+      cmake_format: "0.6.13"
+      markdownlint: "0.36.0"
       status: "full"
       notes: "完全支持所有工具最新版本"
 
@@ -29,6 +58,12 @@ tool_versions:
       mypy: "1.8.0"
       flake8: "6.1.0"
       bandit: "1.7.5"
+      pre_commit: "3.5.0"
+      prettier: "3.0.3"
+      shellcheck: "0.9.0.6"
+      clang_format: "16.0.6"
+      cmake_format: "0.6.13"
+      markdownlint: "0.36.0"
       status: "full"
       notes: "完全支持所有工具最新版本"
 
@@ -37,56 +72,221 @@ tool_versions:
       mypy: "1.8.0"
       flake8: "6.1.0"
       bandit: "1.7.5"
+      pre_commit: "3.5.0"
+      prettier: "3.0.3"
+      shellcheck: "0.9.0.6"
+      clang_format: "16.0.6"
+      cmake_format: "0.6.13"
+      markdownlint: "0.36.0"
       status: "full"
-      notes: "完全支持所有工具最新版本"
+      notes: "完全支持所有工具最新版本，推荐版本"
 
     "3.11":
       black: "23.12.1"
       mypy: "1.8.0"
       flake8: "6.1.0"
       bandit: "1.7.5"
+      pre_commit: "3.5.0"
+      prettier: "3.0.3"
+      shellcheck: "0.9.0.6"
+      clang_format: "16.0.6"
+      cmake_format: "0.6.13"
+      markdownlint: "0.36.0"
       status: "full"
-      notes: "完全支持所有工具最新版本"
+      notes: "完全支持所有工具最新版本，性能最佳"
 
     "3.12":
       black: "23.12.1"
       mypy: "1.8.0"
       flake8: "6.1.0"
       bandit: "1.7.5"
+      pre_commit: "3.5.0"
+      prettier: "3.0.3"
+      shellcheck: "0.9.0.6"
+      clang_format: "16.0.6"
+      cmake_format: "0.6.13"
+      markdownlint: "0.36.0"
       status: "full"
-      notes: "完全支持所有工具最新版本"
+      notes: "完全支持所有工具最新版本，最新特性"
 
 # 常见依赖的兼容性信息
 common_dependencies:
+  # Web框架
   flask:
     min_version: "1.0.0"
     max_version: "3.0.0"
     compatible_python: "3.6-3.11"
+    category: "web_framework"
     notes: "Flask与Python版本的兼容性范围"
+    upgrade_note: "Flask 3.0+需要Python 3.8+"
 
   django:
     min_version: "3.2"
     max_version: "5.0"
-    compatible_python: "3.8-3.11"
+    compatible_python: "3.8-3.12"
+    category: "web_framework"
     notes: "Django 3.2+需要Python 3.8+"
+    upgrade_note: "Django 4.0+需要Python 3.8+, Django 5.0+需要Python 3.10+"
 
-  requests:
-    min_version: "2.25.0"
-    max_version: "2.31.0"
+  fastapi:
+    min_version: "0.68.0"
+    max_version: "0.104.0"
+    compatible_python: "3.7-3.12"
+    category: "web_framework"
+    notes: "现代异步Web框架，对Python版本兼容性好"
+    upgrade_note: "推荐使用Python 3.10+以获得最佳性能"
+
+  tornado:
+    min_version: "6.0"
+    max_version: "6.3"
     compatible_python: "3.7-3.11"
-    notes: "Requests通用兼容性好"
+    category: "web_framework"
+    notes: "异步Web框架，兼容性稳定"
 
+  # 数据处理和科学计算
   numpy:
     min_version: "1.20.0"
-    max_version: "1.24.0"
-    compatible_python: "3.8-3.11"
+    max_version: "1.26.0"
+    compatible_python: "3.8-3.12"
+    category: "data_science"
     notes: "NumPy 1.20+需要Python 3.8+"
+    upgrade_note: "NumPy 1.24+需要Python 3.9+, 1.26+支持Python 3.12"
 
   pandas:
     min_version: "1.3.0"
-    max_version: "2.0.0"
-    compatible_python: "3.8-3.11"
+    max_version: "2.1.0"
+    compatible_python: "3.8-3.12"
+    category: "data_science"
     notes: "Pandas 1.3+需要Python 3.8+"
+    upgrade_note: "Pandas 2.0+需要Python 3.9+, 显著性能提升"
+
+  scipy:
+    min_version: "1.7.0"
+    max_version: "1.11.0"
+    compatible_python: "3.8-3.11"
+    category: "data_science"
+    notes: "科学计算库，依赖NumPy"
+    upgrade_note: "SciPy 1.8+需要Python 3.8+, 1.11+支持Python 3.12"
+
+  matplotlib:
+    min_version: "3.4.0"
+    max_version: "3.8.0"
+    compatible_python: "3.8-3.12"
+    category: "data_science"
+    notes: "绘图库，兼容性广泛"
+
+  # 数据库和ORM
+  sqlalchemy:
+    min_version: "1.4.0"
+    max_version: "2.0.0"
+    compatible_python: "3.7-3.12"
+    category: "database"
+    notes: "ORM框架，2.0+有API变更"
+    upgrade_note: "SQLAlchemy 2.0引入重大变更，需要代码迁移"
+
+  psycopg2:
+    min_version: "2.8.0"
+    max_version: "2.9.0"
+    compatible_python: "3.6-3.11"
+    category: "database"
+    notes: "PostgreSQL适配器"
+
+  pymongo:
+    min_version: "3.12.0"
+    max_version: "4.5.0"
+    compatible_python: "3.7-3.12"
+    category: "database"
+    notes: "MongoDB驱动"
+
+  redis:
+    min_version: "4.0.0"
+    max_version: "5.0.0"
+    compatible_python: "3.7-3.12"
+    category: "database"
+    notes: "Redis客户端"
+
+  # 异步任务
+  celery:
+    min_version: "5.0.0"
+    max_version: "5.3.0"
+    compatible_python: "3.7-3.11"
+    category: "async_task"
+    notes: "分布式任务队列"
+    upgrade_note: "Celery 5.0+重大API变更"
+
+  # HTTP客户端
+  requests:
+    min_version: "2.25.0"
+    max_version: "2.31.0"
+    compatible_python: "3.7-3.12"
+    category: "http_client"
+    notes: "Requests通用兼容性好"
+
+  httpx:
+    min_version: "0.22.0"
+    max_version: "0.25.0"
+    compatible_python: "3.7-3.12"
+    category: "http_client"
+    notes: "现代异步HTTP客户端"
+
+  aiohttp:
+    min_version: "3.8.0"
+    max_version: "3.9.0"
+    compatible_python: "3.7-3.11"
+    category: "http_client"
+    notes: "异步HTTP客户端和服务器"
+
+  # 测试框架
+  pytest:
+    min_version: "6.2.0"
+    max_version: "7.4.0"
+    compatible_python: "3.7-3.12"
+    category: "testing"
+    notes: "Python测试框架，兼容性优秀"
+
+  pytest_cov:
+    min_version: "3.0.0"
+    max_version: "4.1.0"
+    compatible_python: "3.7-3.12"
+    category: "testing"
+    notes: "Pytest覆盖率插件"
+
+  coverage:
+    min_version: "6.0"
+    max_version: "7.3"
+    compatible_python: "3.7-3.12"
+    category: "testing"
+    notes: "代码覆盖率工具"
+
+  # 工具库
+  click:
+    min_version: "8.0.0"
+    max_version: "8.1.0"
+    compatible_python: "3.7-3.12"
+    category: "utility"
+    notes: "命令行工具框架"
+
+  pydantic:
+    min_version: "1.9.0"
+    max_version: "2.4.0"
+    compatible_python: "3.7-3.12"
+    category: "utility"
+    notes: "数据验证库"
+    upgrade_note: "Pydantic 2.0重大API变更，性能大幅提升"
+
+  pyyaml:
+    min_version: "5.4"
+    max_version: "6.0"
+    compatible_python: "3.6-3.12"
+    category: "utility"
+    notes: "YAML解析库"
+
+  python_dotenv:
+    min_version: "0.19.0"
+    max_version: "1.0.0"
+    compatible_python: "3.7-3.12"
+    category: "utility"
+    notes: "环境变量管理"
 
 # 常见的版本冲突场景
 conflict_scenarios:
@@ -94,16 +294,61 @@ conflict_scenarios:
     problem: "Black 24.0+不支持Python 3.7"
     solution: "使用Black 22.3.0或升级到Python 3.8+"
     priority: "high"
+    detected_by: "setup_precommit.sh"
 
   - scenario: "Python 3.7 + Django 4.0+"
     problem: "Django 4.0+需要Python 3.8+"
     solution: "使用Django 3.2或升级到Python 3.8+"
     priority: "high"
+    detected_by: "check_common_dependencies()"
 
   - scenario: "Python 3.6 + 新版MyPy"
     problem: "MyPy 1.0+不支持Python 3.6"
     solution: "使用MyPy 0.991或升级到Python 3.7+"
     priority: "high"
+    detected_by: "setup_precommit.sh"
+
+  - scenario: "Python 3.7 + NumPy 1.24+"
+    problem: "NumPy 1.24+需要Python 3.9+"
+    solution: "使用NumPy 1.23或升级到Python 3.9+"
+    priority: "medium"
+    detected_by: "check_common_dependencies()"
+
+  - scenario: "Python 3.8 + Pandas 2.0+"
+    problem: "Pandas 2.0+需要Python 3.9+"
+    solution: "使用Pandas 1.5或升级到Python 3.9+"
+    priority: "medium"
+    detected_by: "check_common_dependencies()"
+
+  - scenario: "SQLAlchemy 2.0 + 旧代码"
+    problem: "SQLAlchemy 2.0引入重大API变更"
+    solution: "参考官方迁移指南，或使用SQLAlchemy 1.4"
+    priority: "medium"
+    detected_by: "check_common_dependencies()"
+
+  - scenario: "Pydantic 2.0 + 旧代码"
+    problem: "Pydantic 2.0重大API变更"
+    solution: "参考官方迁移指南，或使用Pydantic 1.10"
+    priority: "medium"
+    detected_by: "check_common_dependencies()"
+
+  - scenario: "Flask 3.0+ + Python 3.7"
+    problem: "Flask 3.0+需要Python 3.8+"
+    solution: "使用Flask 2.3或升级到Python 3.8+"
+    priority: "high"
+    detected_by: "check_common_dependencies()"
+
+  - scenario: "Django 5.0+ + Python 3.9"
+    problem: "Django 5.0+需要Python 3.10+"
+    solution: "使用Django 4.2或升级到Python 3.10+"
+    priority: "medium"
+    detected_by: "check_common_dependencies()"
+
+  - scenario: "Celery 5.0+ + 旧代码"
+    problem: "Celery 5.0+重大API变更"
+    solution: "参考官方迁移指南，或使用Celery 4.4"
+    priority: "medium"
+    detected_by: "check_common_dependencies()"
 
 # 推荐的Python版本升级路径
 upgrade_recommendations:
@@ -114,6 +359,7 @@ upgrade_recommendations:
       - "支持所有最新版本的代码检查工具"
       - "更好的async/await支持"
       - "性能提升约10-20%"
+      - "长期支持至2024年10月"
 
   from_3_8:
     target: "3.10"
@@ -122,6 +368,7 @@ upgrade_recommendations:
       - "更好的错误处理"
       - "更清晰的模式匹配"
       - "继续获得最新工具支持"
+      - "性能提升约5-10%"
 
   from_3_10:
     target: "3.11"
@@ -130,3 +377,126 @@ upgrade_recommendations:
       - "性能提升约10-15%"
       - "更好的异常处理和调试支持"
       - "最新的工具和库支持"
+      - "长期支持至2027年10月"
+
+  from_3_11:
+    target: "3.12"
+    reason: "最新的语言特性和持续的性能改进"
+    benefits:
+      - "性能进一步提升"
+      - "更好的类型注解支持"
+      - "改进的错误消息"
+      - "最新的Python特性"
+
+# 依赖类别说明
+dependency_categories:
+  web_framework:
+    description: "Web应用框架"
+    examples: ["Flask", "Django", "FastAPI", "Tornado"]
+    compatibility_notes: "通常对Python版本有明确要求，注意主版本升级的API变更"
+
+  data_science:
+    description: "数据科学和科学计算"
+    examples: ["NumPy", "Pandas", "SciPy", "Matplotlib"]
+    compatibility_notes: "依赖底层C库，版本要求较严格，注意Python 3.8+的要求"
+
+  database:
+    description: "数据库驱动和ORM"
+    examples: ["SQLAlchemy", "psycopg2", "PyMongo", "Redis"]
+    compatibility_notes: "注意主版本升级的API变更，特别是SQLAlchemy 2.0"
+
+  async_task:
+    description: "异步任务和消息队列"
+    examples: ["Celery"]
+    compatibility_notes: "Celery 5.0+有重大API变更，需要迁移代码"
+
+  http_client:
+    description: "HTTP客户端库"
+    examples: ["Requests", "httpx", "aiohttp"]
+    compatibility_notes: "通用兼容性好，注意异步库的事件循环处理"
+
+  testing:
+    description: "测试框架和工具"
+    examples: ["Pytest", "Coverage"]
+    compatibility_notes: "兼容性优秀，及时更新以获得最新特性"
+
+  utility:
+    description: "通用工具库"
+    examples: ["Click", "Pydantic", "PyYAML"]
+    compatibility_notes: "注意Pydantic 2.0的重大API变更"
+
+# 配置文件使用指南
+usage_guide:
+  automatic_detection:
+    description: "setup_precommit.sh自动读取此配置"
+    steps:
+      - "检测当前Python版本"
+      - "查找tool_versions中对应的版本矩阵"
+      - "检测common_dependencies中的已安装依赖"
+      - "生成兼容性报告和建议"
+
+  manual_reference:
+    description: "手动查询兼容性信息"
+    examples:
+      - command: "grep 'python:' compatibility-config.yaml"
+        description: "查看支持的Python版本"
+      - command: "grep 'flask:' -A 5 compatibility-config.yaml"
+        description: "查看Flask兼容性信息"
+      - command: "grep 'scenario:' compatibility-config.yaml"
+        description: "查看已知的版本冲突场景"
+
+  extending_config:
+    description: "扩展配置文件以支持更多依赖"
+    steps:
+      - "在common_dependencies中添加新的依赖项"
+      - "指定min_version, max_version, compatible_python"
+      - "添加category和notes说明"
+      - "如有版本冲突，添加到conflict_scenarios"
+
+# 配置维护最佳实践
+maintenance_best_practices:
+  regular_updates:
+    frequency: "每季度"
+    actions:
+      - "更新Python工具版本（black, mypy, flake8等）"
+      - "更新常见依赖的版本范围"
+      - "添加新的冲突场景"
+      - "验证兼容性信息准确性"
+
+  version_testing:
+    description: "测试不同Python版本的兼容性"
+    approach:
+      - "使用pyenv或Docker测试多个Python版本"
+      - "验证工具版本建议的正确性"
+      - "记录发现的新冲突场景"
+
+  community_feedback:
+    description: "收集用户反馈改进配置"
+    channels:
+      - "GitHub Issues"
+      - "部署错误日志"
+      - "用户报告的版本冲突"
+
+# 相关资源
+related_resources:
+  official_docs:
+    - name: "Python版本支持策略"
+      url: "https://devguide.python.org/versions/"
+    - name: "Pre-commit官方文档"
+      url: "https://pre-commit.com/"
+
+  compatibility_databases:
+    - name: "PyPI Trove Classifiers"
+      url: "https://pypi.org/classifiers/"
+      description: "查询包的Python版本支持"
+    - name: "Can I Use Python"
+      url: "https://caniusepython3.com/"
+      description: "检查依赖的Python 3兼容性"
+
+  migration_guides:
+    - name: "SQLAlchemy 2.0迁移"
+      url: "https://docs.sqlalchemy.org/en/20/changelog/migration_20.html"
+    - name: "Pydantic V2迁移"
+      url: "https://docs.pydantic.dev/latest/migration/"
+    - name: "Celery 5.0迁移"
+      url: "https://docs.celeryq.dev/en/stable/whatsnew-5.0.html"
