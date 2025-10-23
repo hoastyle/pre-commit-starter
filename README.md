@@ -208,6 +208,7 @@ pre-commit run --files 文件名
 ## 📚 文档资源
 
 * **[USAGE.md](./USAGE.md)** - 详细使用说明和最佳实践
+* **[TROUBLESHOOTING.md](./TROUBLESHOOTING.md)** - 完整故障排除指南（v2.0新增）
 * **[PLANNING.md](./PLANNING.md)** - 技术架构和设计决策
 * **[CLAUDE.md](./CLAUDE.md)** - AI助手开发指导
 * **[PRD.md](./PRD.md)** - 项目需求文档（中文）
@@ -235,6 +236,20 @@ MD007:
 
 ## 🚨 故障排除
 
+### 快速诊断
+
+**v2.0 新功能**: 使用 Dry-run 模式进行零风险验证
+
+```bash
+# 部署前先验证兼容性
+./setup_precommit.sh --dry-run /path/to/project
+
+# 显示完整的环境检测报告：
+# - Python版本兼容性
+# - 工具版本检查
+# - 依赖冲突检测
+```
+
 ### 常见问题
 
 1. **Hook安装失败**
@@ -250,7 +265,14 @@ MD007:
    pre-commit autoupdate
    ```
 
-3. **特定文件跳过检查**
+3. **Python版本不兼容**
+
+   ```bash
+   # 查看兼容性建议
+   ./setup_precommit.sh --dry-run .
+   ```
+
+4. **特定文件跳过检查**
 
    ```bash
    git commit --no-verify -m "临时跳过检查"
@@ -258,8 +280,9 @@ MD007:
 
 ### 获取帮助
 
+* 📖 **[TROUBLESHOOTING.md](./TROUBLESHOOTING.md)** - 完整故障排除指南（14个问题诊断）
 * 运行 `./run_tests.sh` 获取详细诊断信息
-* 查看 `USAGE.md` 中的详细故障排除指南
+* 查看 `USAGE.md` 中的详细使用说明
 * 检查各工具的具体错误输出
 
 ## 🤝 贡献指南
