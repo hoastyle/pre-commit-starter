@@ -24,8 +24,11 @@ NC='\033[0m' # No Color
 
 # 脚本目录
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SETUP_SCRIPT="$SCRIPT_DIR/setup_precommit.sh"
-SETUP_SMART_SCRIPT="$SCRIPT_DIR/setup_precommit_smart.sh"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+TOOLS_DIR="$PROJECT_ROOT/bin/tools"
+BIN_DIR="$PROJECT_ROOT/bin"
+SETUP_SCRIPT="$BIN_DIR/setup_precommit.sh"
+SETUP_SMART_SCRIPT="$BIN_DIR/setup_precommit_smart.sh"
 
 # 测试计数器
 TESTS_RUN=0

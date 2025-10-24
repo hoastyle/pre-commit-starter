@@ -12,6 +12,9 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+TOOLS_DIR="$PROJECT_ROOT/bin/tools"
+BIN_DIR="$PROJECT_ROOT/bin"
 TEST_DIR="/tmp/test_pyproject_merge_$$"
 TOTAL_TESTS=0
 PASSED_TESTS=0
@@ -60,7 +63,7 @@ repos:
 EOF
 
     # 运行分析
-    local output=$(python3 "$SCRIPT_DIR/analyze_pyproject_precommit.py" "$test_dir" 2>&1)
+    local output=$(python3 "$TOOLS_DIR/analyze_pyproject_precommit.py" "$test_dir" 2>&1)
 
     # 验证输出包含建议
     if echo "$output" | grep -q "项目没有 pyproject.toml"; then
@@ -91,7 +94,7 @@ EOF
 python_version = "3.8"
 EOF
 
-    local output=$(python3 "$SCRIPT_DIR/analyze_pyproject_precommit.py" "$test_dir" 2>&1)
+    local output=$(python3 "$TOOLS_DIR/analyze_pyproject_precommit.py" "$test_dir" 2>&1)
 
     if echo "$output" | grep -q "\[project\] section not found"; then
         return 0
@@ -123,7 +126,7 @@ dependencies = []
 dev-dependencies = []
 EOF
 
-    local output=$(python3 "$SCRIPT_DIR/analyze_pyproject_precommit.py" "$test_dir" 2>&1)
+    local output=$(python3 "$TOOLS_DIR/analyze_pyproject_precommit.py" "$test_dir" 2>&1)
 
     if echo "$output" | grep -q "uv add --dev pre-commit"; then
         return 0
@@ -146,7 +149,7 @@ repos:
 EOF
 
     # 运行并验证 JSON
-    local output=$(python3 "$SCRIPT_DIR/analyze_pyproject_precommit.py" "$test_dir" --json 2>&1)
+    local output=$(python3 "$TOOLS_DIR/analyze_pyproject_precommit.py" "$test_dir" --json 2>&1)
 
     if echo "$output" | python3 -m json.tool > /dev/null 2>&1; then
         # JSON 有效，检查字段
@@ -178,7 +181,7 @@ repos:
       - id: flake8
 EOF
 
-    local json_output=$(python3 "$SCRIPT_DIR/analyze_pyproject_precommit.py" "$test_dir" --json 2>&1)
+    local json_output=$(python3 "$TOOLS_DIR/analyze_pyproject_precommit.py" "$test_dir" --json 2>&1)
 
     # 检查是否正确提取了工具名称
     if echo "$json_output" | grep -q '"tool_name": "black"'; then
@@ -192,7 +195,7 @@ EOF
 
 # 测试 6: 帮助信息
 test_help_output() {
-    local output=$(python3 "$SCRIPT_DIR/analyze_pyproject_precommit.py" -h 2>&1)
+    local output=$(python3 "$TOOLS_DIR/analyze_pyproject_precommit.py" -h 2>&1)
 
     if echo "$output" | grep -q "usage:" || echo "$output" | grep -q "usage"; then
         return 0
@@ -220,7 +223,7 @@ EOF
 version = 1
 EOF
 
-    local output=$(python3 "$SCRIPT_DIR/analyze_pyproject_precommit.py" "$test_dir" 2>&1)
+    local output=$(python3 "$TOOLS_DIR/analyze_pyproject_precommit.py" "$test_dir" 2>&1)
 
     # 应该识别UV环境
     if echo "$output" | grep -q "项目已使用 UV"; then
@@ -248,7 +251,7 @@ repos:
       - id: flake8
 EOF
 
-    local json_output=$(python3 "$SCRIPT_DIR/analyze_pyproject_precommit.py" "$test_dir" --json 2>&1)
+    local json_output=$(python3 "$TOOLS_DIR/analyze_pyproject_precommit.py" "$test_dir" --json 2>&1)
 
     # 应该有3个hooks
     if echo "$json_output" | grep -q '"total": 3'; then

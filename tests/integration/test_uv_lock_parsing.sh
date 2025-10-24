@@ -18,7 +18,10 @@ NC='\033[0m' # No Color
 
 # 脚本目录
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PARSER_SCRIPT="$SCRIPT_DIR/parse_uv_lock.py"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+TOOLS_DIR="$PROJECT_ROOT/bin/tools"
+BIN_DIR="$PROJECT_ROOT/bin"
+PARSER_SCRIPT="$TOOLS_DIR/parse_uv_lock.py"
 
 # 测试计数器
 TESTS_RUN=0
@@ -254,7 +257,7 @@ EOF
 test_bash_syntax() {
     echo -e "${BLUE}测试setup_precommit_smart.sh语法...${NC}"
 
-    local setup_script="$SCRIPT_DIR/setup_precommit_smart.sh"
+    local setup_script="$BIN_DIR/setup_precommit_smart.sh"
 
     if bash -n "$setup_script" 2>&1; then
         echo -e "${GREEN}✓ Bash语法检查通过${NC}"
@@ -269,7 +272,7 @@ test_bash_syntax() {
 test_function_exists() {
     echo -e "${BLUE}测试check_uv_lock_version函数存在...${NC}"
 
-    local setup_script="$SCRIPT_DIR/setup_precommit_smart.sh"
+    local setup_script="$BIN_DIR/setup_precommit_smart.sh"
 
     if grep -q "check_uv_lock_version()" "$setup_script"; then
         echo -e "${GREEN}✓ check_uv_lock_version函数已添加${NC}"

@@ -12,6 +12,9 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+TOOLS_DIR="$PROJECT_ROOT/bin/tools"
+BIN_DIR="$PROJECT_ROOT/bin"
 TEST_DIR="/tmp/test_uv_detection_$$"
 TOTAL_TESTS=0
 PASSED_TESTS=0
@@ -63,7 +66,7 @@ python-version = "3.8"
 EOF
 
     # 运行检测
-    local output=$(python3 "$SCRIPT_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
+    local output=$(python3 "$TOOLS_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
 
     if echo "$output" | grep -q "环境类型: uv-complete"; then
         return 0
@@ -85,7 +88,7 @@ python-version = "3.8"
 EOF
 
     # 运行检测
-    local output=$(python3 "$SCRIPT_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
+    local output=$(python3 "$TOOLS_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
 
     if echo "$output" | grep -q "环境类型: uv-partial"; then
         return 0
@@ -106,7 +109,7 @@ pytest==7.0.0
 EOF
 
     # 运行检测
-    local output=$(python3 "$SCRIPT_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
+    local output=$(python3 "$TOOLS_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
 
     if echo "$output" | grep -q "环境类型: traditional"; then
         return 0
@@ -126,7 +129,7 @@ test_json_output() {
 EOF
 
     # 运行检测并获取JSON输出
-    local output=$(python3 "$SCRIPT_DIR/analyze_uv_environment.py" "$test_dir" --json 2>&1)
+    local output=$(python3 "$TOOLS_DIR/analyze_uv_environment.py" "$test_dir" --json 2>&1)
 
     if echo "$output" | python3 -m json.tool > /dev/null 2>&1; then
         # JSON有效
@@ -162,7 +165,7 @@ python-version = "3.9"
 EOF
 
     # 运行检测（JSON格式更容易验证）
-    local json_output=$(python3 "$SCRIPT_DIR/analyze_uv_environment.py" "$test_dir" --json 2>&1)
+    local json_output=$(python3 "$TOOLS_DIR/analyze_uv_environment.py" "$test_dir" --json 2>&1)
 
     # 检查环境类型
     if echo "$json_output" | grep -q '"type": "uv-partial"'; then
@@ -191,7 +194,7 @@ uv = true
 EOF
 
     # 运行检测
-    local output=$(python3 "$SCRIPT_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
+    local output=$(python3 "$TOOLS_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
 
     # 检查是否识别了UV虚拈环境
     if echo "$output" | grep -q "uv_venv"; then
@@ -203,7 +206,7 @@ EOF
 
 # 测试 7: 脚本的帮助信息
 test_help_output() {
-    local output=$(python3 "$SCRIPT_DIR/analyze_uv_environment.py" -h 2>&1)
+    local output=$(python3 "$TOOLS_DIR/analyze_uv_environment.py" -h 2>&1)
 
     if echo "$output" | grep -q "usage:" || echo "$output" | grep -q "usage"; then
         return 0
@@ -214,8 +217,8 @@ test_help_output() {
 
 # 测试 8: detect_uv_environment.sh脚本检查
 test_shell_script_syntax() {
-    if [[ -f "$SCRIPT_DIR/detect_uv_environment.sh" ]]; then
-        if bash -n "$SCRIPT_DIR/detect_uv_environment.sh" 2>/dev/null; then
+    if [[ -f "$BIN_DIR/detect_uv_environment.sh" ]]; then
+        if bash -n "$BIN_DIR/detect_uv_environment.sh" 2>/dev/null; then
             return 0
         fi
     fi
@@ -225,7 +228,7 @@ test_shell_script_syntax() {
 
 # 测试 9: 当前项目检测（应为traditional）
 test_current_project_detection() {
-    local output=$(python3 "$SCRIPT_DIR/analyze_uv_environment.py" "$SCRIPT_DIR" 2>&1)
+    local output=$(python3 "$TOOLS_DIR/analyze_uv_environment.py" "$SCRIPT_DIR" 2>&1)
 
     # 项目本身使用传统环境或uv-partial（如果有pyproject.toml with [tool.uv]）
     if echo "$output" | grep -q "环境类型:"; then
@@ -254,7 +257,7 @@ EOF
 uv = true
 EOF
 
-    local output=$(python3 "$SCRIPT_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
+    local output=$(python3 "$TOOLS_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
 
     # 应该识别为uv-complete（因为有uv.lock）
     if echo "$output" | grep -q "环境类型: uv-complete"; then

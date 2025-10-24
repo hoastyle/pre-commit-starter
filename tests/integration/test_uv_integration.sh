@@ -13,6 +13,9 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+TOOLS_DIR="$PROJECT_ROOT/bin/tools"
+BIN_DIR="$PROJECT_ROOT/bin"
 TEST_ROOT_DIR="/tmp/test_uv_integration_$$"
 TOTAL_TESTS=0
 PASSED_TESTS=0
@@ -101,7 +104,7 @@ EOF
     init_test_git_repo "$test_dir"
 
     echo "  运行环境检测..."
-    local env_output=$(python3 "$SCRIPT_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
+    local env_output=$(python3 "$TOOLS_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
 
     # 验证环境类型识别
     if echo "$env_output" | grep -q "环境类型: uv-complete"; then
@@ -114,7 +117,7 @@ EOF
 
     echo "  运行部署脚本（dry-run模式）..."
     # 使用dry-run模式避免实际安装
-    if bash "$SCRIPT_DIR/setup_precommit_smart.sh" --dry-run "$test_dir" > /dev/null 2>&1; then
+    if bash "$BIN_DIR/setup_precommit_smart.sh" --dry-run "$test_dir" > /dev/null 2>&1; then
         echo "  ✓ Dry-run部署成功"
     else
         echo "  ✗ Dry-run部署失败"
@@ -148,7 +151,7 @@ EOF
     init_test_git_repo "$test_dir"
 
     echo "  运行环境检测..."
-    local env_output=$(python3 "$SCRIPT_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
+    local env_output=$(python3 "$TOOLS_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
 
     # 验证环境类型识别
     if echo "$env_output" | grep -q "环境类型: uv-partial"; then
@@ -160,7 +163,7 @@ EOF
     fi
 
     echo "  运行部署脚本（dry-run模式）..."
-    if bash "$SCRIPT_DIR/setup_precommit_smart.sh" --dry-run "$test_dir" > /dev/null 2>&1; then
+    if bash "$BIN_DIR/setup_precommit_smart.sh" --dry-run "$test_dir" > /dev/null 2>&1; then
         echo "  ✓ Dry-run部署成功"
     else
         echo "  ✗ Dry-run部署失败"
@@ -187,7 +190,7 @@ EOF
     init_test_git_repo "$test_dir"
 
     echo "  运行环境检测..."
-    local env_output=$(python3 "$SCRIPT_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
+    local env_output=$(python3 "$TOOLS_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
 
     # 验证环境类型识别
     if echo "$env_output" | grep -q "环境类型: traditional"; then
@@ -199,7 +202,7 @@ EOF
     fi
 
     echo "  运行部署脚本（dry-run模式）..."
-    if bash "$SCRIPT_DIR/setup_precommit.sh" --dry-run "$test_dir" > /dev/null 2>&1; then
+    if bash "$BIN_DIR/setup_precommit.sh" --dry-run "$test_dir" > /dev/null 2>&1; then
         echo "  ✓ Dry-run部署成功"
     else
         echo "  ✗ Dry-run部署失败"
@@ -243,7 +246,7 @@ EOF
     fi
 
     echo "  运行配置分析..."
-    local analysis_output=$(python3 "$SCRIPT_DIR/analyze_pyproject_precommit.py" "$test_dir" 2>&1)
+    local analysis_output=$(python3 "$TOOLS_DIR/analyze_pyproject_precommit.py" "$test_dir" 2>&1)
 
     # 验证检测到现有配置
     if echo "$analysis_output" | grep -q "个hooks\|个hook"; then
@@ -303,7 +306,7 @@ EOF
     init_test_git_repo "$test_dir"
 
     echo "  运行分析工具（JSON格式）..."
-    local json_output=$(python3 "$SCRIPT_DIR/analyze_pyproject_precommit.py" "$test_dir" --json 2>&1)
+    local json_output=$(python3 "$TOOLS_DIR/analyze_pyproject_precommit.py" "$test_dir" --json 2>&1)
 
     # 验证JSON有效性
     if echo "$json_output" | python3 -m json.tool > /dev/null 2>&1; then
@@ -359,7 +362,7 @@ EOF
     init_test_git_repo "$test_dir"
 
     echo "  测试Bash检测脚本..."
-    if bash "$SCRIPT_DIR/detect_uv_environment.sh" "$test_dir" > /dev/null 2>&1; then
+    if bash "$BIN_DIR/detect_uv_environment.sh" "$test_dir" > /dev/null 2>&1; then
         local bash_exit_code=$?
         if [[ $bash_exit_code -eq 1 ]]; then
             echo "  ✓ Bash脚本正确识别为uv-partial（退出码1）"
@@ -370,7 +373,7 @@ EOF
     fi
 
     echo "  测试Python检测脚本..."
-    local py_output=$(python3 "$SCRIPT_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
+    local py_output=$(python3 "$TOOLS_DIR/analyze_uv_environment.py" "$test_dir" 2>&1)
     if echo "$py_output" | grep -q "环境类型: uv-partial"; then
         echo "  ✓ Python脚本正确识别为uv-partial"
     else
@@ -414,7 +417,7 @@ EOF
     echo "  验证三个项目的环境类型..."
 
     # 验证项目1
-    local out1=$(python3 "$SCRIPT_DIR/analyze_uv_environment.py" "$proj1" 2>&1)
+    local out1=$(python3 "$TOOLS_DIR/analyze_uv_environment.py" "$proj1" 2>&1)
     if echo "$out1" | grep -q "uv-complete"; then
         echo "  ✓ 项目1识别正确: uv-complete"
     else
@@ -423,7 +426,7 @@ EOF
     fi
 
     # 验证项目2
-    local out2=$(python3 "$SCRIPT_DIR/analyze_uv_environment.py" "$proj2" 2>&1)
+    local out2=$(python3 "$TOOLS_DIR/analyze_uv_environment.py" "$proj2" 2>&1)
     if echo "$out2" | grep -q "uv-partial"; then
         echo "  ✓ 项目2识别正确: uv-partial"
     else
@@ -432,7 +435,7 @@ EOF
     fi
 
     # 验证项目3
-    local out3=$(python3 "$SCRIPT_DIR/analyze_uv_environment.py" "$proj3" 2>&1)
+    local out3=$(python3 "$TOOLS_DIR/analyze_uv_environment.py" "$proj3" 2>&1)
     if echo "$out3" | grep -q "traditional"; then
         echo "  ✓ 项目3识别正确: traditional"
     else
