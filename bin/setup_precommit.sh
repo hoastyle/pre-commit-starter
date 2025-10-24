@@ -14,6 +14,8 @@ NC='\033[0m'
 
 # 全局变量
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+CONFIG_DIR="$PROJECT_ROOT/config"
 TARGET_DIR=""
 FORCE_OVERWRITE=false
 SKIP_INSTALL=false
@@ -125,8 +127,8 @@ check_prerequisites() {
     fi
 
     # 检查源配置文件
-    if [[ ! -f "$SCRIPT_DIR/.pre-commit-config.yaml" ]]; then
-        echo -e "${RED}❌ 源配置文件不存在: $SCRIPT_DIR/.pre-commit-config.yaml${NC}"
+    if [[ ! -f "$CONFIG_DIR/.pre-commit-config.yaml" ]]; then
+        echo -e "${RED}❌ 源配置文件不存在: $CONFIG_DIR/.pre-commit-config.yaml${NC}"
         exit 1
     fi
 
@@ -153,7 +155,7 @@ check_prerequisites() {
 validate_config_syntax() {
     echo -e "${BLUE}📝 验证配置文件语法${NC}"
 
-    local config_file="$SCRIPT_DIR/.pre-commit-config.yaml"
+    local config_file="$CONFIG_DIR/.pre-commit-config.yaml"
 
     # 检查YAML语法（使用Python）
     if python3 -c "import yaml; yaml.safe_load(open('$config_file'))" 2>/dev/null; then
@@ -667,7 +669,7 @@ copy_config_files() {
             # 强制覆盖模式：备份后直接覆盖
             echo -e "${YELLOW}⚠️  强制覆盖模式${NC}"
             backup_existing_config "$config_file"
-            if cp "$SCRIPT_DIR/.pre-commit-config.yaml" "$config_file"; then
+            if cp "$CONFIG_DIR/.pre-commit-config.yaml" "$config_file"; then
                 echo -e "${GREEN}✅ 已覆盖 .pre-commit-config.yaml${NC}"
             else
                 echo -e "${RED}❌ 覆盖配置文件失败${NC}"
@@ -693,7 +695,7 @@ copy_config_files() {
                     local merged_temp="$TARGET_DIR/.pre-commit-config.merged.tmp"
 
                     # 设置环境变量并调用Python合并脚本
-                    SOURCE_CONFIG="$SCRIPT_DIR/.pre-commit-config.yaml" \
+                    SOURCE_CONFIG="$CONFIG_DIR/.pre-commit-config.yaml" \
                     TARGET_CONFIG="$config_file" \
                     OUTPUT_CONFIG="$merged_temp" \
                     merge_precommit_configs
@@ -715,7 +717,7 @@ copy_config_files() {
                     # 完全覆盖
                     backup_file=$(backup_existing_config "$config_file")
                     BACKUP_FILE="$backup_file"  # 保存全局备份路径供错误处理使用
-                    if cp "$SCRIPT_DIR/.pre-commit-config.yaml" "$config_file"; then
+                    if cp "$CONFIG_DIR/.pre-commit-config.yaml" "$config_file"; then
                         echo -e "${GREEN}✅ 已覆盖 .pre-commit-config.yaml${NC}"
                     else
                         echo -e "${RED}❌ 覆盖配置文件失败${NC}"
@@ -734,7 +736,7 @@ copy_config_files() {
         fi
     else
         # 配置文件不存在，直接复制
-        if cp "$SCRIPT_DIR/.pre-commit-config.yaml" "$config_file"; then
+        if cp "$CONFIG_DIR/.pre-commit-config.yaml" "$config_file"; then
             echo -e "${GREEN}✅ 已复制 .pre-commit-config.yaml${NC}"
         else
             echo -e "${RED}❌ 复制配置文件失败${NC}"

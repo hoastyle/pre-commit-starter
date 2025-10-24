@@ -18,6 +18,9 @@ NC='\033[0m'
 
 # 全局变量
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+CONFIG_DIR="$PROJECT_ROOT/config"
+TOOLS_DIR="$SCRIPT_DIR/tools"
 TARGET_DIR=""
 FORCE_OVERWRITE=false
 SKIP_INSTALL=false
@@ -250,7 +253,7 @@ detect_project_environment() {
 # 检查uv.lock中的pre-commit版本
 check_uv_lock_version() {
     local lock_file="$TARGET_DIR/uv.lock"
-    local parser_script="$SCRIPT_DIR/parse_uv_lock.py"
+    local parser_script="$TOOLS_DIR/parse_uv_lock.py"
 
     # 检查uv.lock文件是否存在
     if [[ ! -f "$lock_file" ]]; then
@@ -529,7 +532,7 @@ copy_config_files() {
     if [[ -f "$config_file" ]]; then
         if [[ "$FORCE_OVERWRITE" == true ]]; then
             backup_existing_config "$config_file"
-            if cp "$SCRIPT_DIR/.pre-commit-config.yaml" "$config_file"; then
+            if cp "$CONFIG_DIR/.pre-commit-config.yaml" "$config_file"; then
                 echo -e "${GREEN}✅ 已覆盖 .pre-commit-config.yaml${NC}"
             else
                 echo -e "${RED}❌ 覆盖配置文件失败${NC}"
@@ -540,7 +543,7 @@ copy_config_files() {
             echo -e "${YELLOW}配置文件已存在，跳过复制（使用--force强制覆盖）${NC}"
         fi
     else
-        if cp "$SCRIPT_DIR/.pre-commit-config.yaml" "$config_file"; then
+        if cp "$CONFIG_DIR/.pre-commit-config.yaml" "$config_file"; then
             echo -e "${GREEN}✅ 已复制 .pre-commit-config.yaml${NC}"
         else
             echo -e "${RED}❌ 复制配置文件失败${NC}"
@@ -549,10 +552,10 @@ copy_config_files() {
     fi
 
     # 复制markdownlint配置
-    if [[ -f "$SCRIPT_DIR/.markdownlint.yaml" ]]; then
+    if [[ -f "$CONFIG_DIR/.markdownlint.yaml" ]]; then
         local markdownlint_config="$TARGET_DIR/.markdownlint.yaml"
         if [[ ! -f "$markdownlint_config" ]]; then
-            cp "$SCRIPT_DIR/.markdownlint.yaml" "$markdownlint_config"
+            cp "$CONFIG_DIR/.markdownlint.yaml" "$markdownlint_config"
             echo -e "${GREEN}✅ 已复制 .markdownlint.yaml${NC}"
         fi
     fi
@@ -610,8 +613,8 @@ check_prerequisites() {
     fi
 
     # 检查源配置文件
-    if [[ ! -f "$SCRIPT_DIR/.pre-commit-config.yaml" ]]; then
-        echo -e "${RED}❌ 源配置文件不存在: $SCRIPT_DIR/.pre-commit-config.yaml${NC}"
+    if [[ ! -f "$CONFIG_DIR/.pre-commit-config.yaml" ]]; then
+        echo -e "${RED}❌ 源配置文件不存在: $CONFIG_DIR/.pre-commit-config.yaml${NC}"
         exit 1
     fi
 

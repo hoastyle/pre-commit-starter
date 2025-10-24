@@ -163,7 +163,7 @@ MD004:
 ### Python工具配置
 
 ```bash
-# Black配置（在.pre-commit-config.yaml中）
+# Black配置（在config/.pre-commit-config.yaml中）
 args: [--line-length=100, --target-version=py38]
 
 # Flake8配置
@@ -175,7 +175,7 @@ args: [--ignore-missing-imports, --disallow-untyped-defs]
 
 ### 文件排除配置
 
-在 `.pre-commit-config.yaml` 中的 `exclude` 字段:
+在 `config/.pre-commit-config.yaml` 中的 `exclude` 字段:
 
 ```yaml
 exclude: ^(build/|thirdparty/|test/googletest/|.*\.pcd$|.*\.txt$|.*\.js$)
@@ -191,7 +191,7 @@ exclude: ^(build/|thirdparty/|test/googletest/|.*\.pcd$|.*\.txt$|.*\.js$)
 
 ```bash
 # 运行Dry-run验证
-./setup_precommit.sh --dry-run /path/to/project
+./bin/setup_precommit.sh --dry-run /path/to/project
 
 # 或使用智能部署的Dry-run
 ./setup_precommit_smart.sh --dry-run /path/to/project
@@ -220,7 +220,7 @@ Dry-run验证通过！可以安全部署。
 
 ### 智能配置合并 - 保护现有工作流
 
-部署时自动检测现有`.pre-commit-config.yaml`，智能合并而非覆盖。
+部署时自动检测现有`config/.pre-commit-config.yaml`，智能合并而非覆盖。
 
 ```bash
 # 部署时自动提示合并选项
@@ -356,7 +356,7 @@ PyProject.toml 与 Pre-commit 集成分析
 ```bash
 # 方式1: 自动检测（推荐）
 ./setup_precommit_smart.sh /path/to/uv-project
-# 脚本会自动使用 .pre-commit-config-uv.yaml
+# 脚本会自动使用 config/.pre-commit-config-uv.yaml
 
 # 方式2: 手动指定UV配置
 cp .pre-commit-config-uv.yaml /path/to/project/.pre-commit-config.yaml

@@ -52,9 +52,18 @@
 
 ```text
 pre-commit-starter/
-├── .pre-commit-config.yaml    # 主配置文件（6层架构）
-├── .markdownlint.yaml         # Markdown规则配置
-├── setup_precommit.sh         # 一键部署脚本
+├── config/                    # 配置文件目录
+│   ├── .pre-commit-config.yaml    # 主配置文件（6层架构）
+│   ├── .markdownlint.yaml         # Markdown规则配置
+│   └── compatibility-config.yaml  # 版本兼容性配置
+├── bin/                       # 可执行脚本目录
+│   ├── setup_precommit.sh         # 一键部署脚本
+│   ├── setup_precommit_smart.sh   # 智能部署脚本（UV支持）
+│   └── run_tests_enhanced.sh      # 完整测试验证脚本
+├── tests/                     # 测试目录
+│   ├── integration/              # 集成测试
+│   ├── unit/                     # 单元测试
+│   └── fixtures/                 # 测试数据文件
 ├── docs/                      # 文档目录
 │   ├── DEPLOY.md              # 部署工具使用说明
 │   ├── USAGE.md               # 详细使用说明
@@ -65,8 +74,7 @@ pre-commit-starter/
 │   ├── CONTEXT.md             # 项目上下文
 │   └── PRD.md                 # 项目需求文档
 ├── CLAUDE.md                  # AI助手指导文档
-├── README.md                  # 项目概述（本文件）
-└── run_tests_enhanced.sh      # 完整测试验证脚本
+└── README.md                  # 项目概述（本文件）
 ```
 
 ## 🚀 快速开始
@@ -79,11 +87,11 @@ git clone <repository-url>
 cd pre-commit-starter
 
 # 部署到其他项目
-./setup_precommit.sh /path/to/your/project
+./bin/setup_precommit.sh /path/to/your/project
 
 # 或在目标项目目录下运行
 cd /path/to/your/project
-/path/to/pre-commit-starter/setup_precommit.sh
+/path/to/pre-commit-starter/bin/setup_precommit.sh
 ```
 
 ### 方式二：UV环境快速部署（⚡ 推荐：10-100倍速度提升）
@@ -202,16 +210,16 @@ pre-commit run --files 文件名
 
 ```bash
 # 基本部署
-./setup_precommit.sh /path/to/your/project
+./bin/setup_precommit.sh /path/to/your/project
 
 # Dry-run模式：零风险验证（v2.0新增）
-./setup_precommit.sh --dry-run /path/to/your/project
+./bin/setup_precommit.sh --dry-run /path/to/your/project
 
 # 强制覆盖现有配置
-./setup_precommit.sh --force /path/to/your/project
+./bin/setup_precommit.sh --force /path/to/your/project
 
 # 跳过pre-commit工具安装
-./setup_precommit.sh --skip-install /path/to/your/project
+./bin/setup_precommit.sh --skip-install /path/to/your/project
 ```
 
 ### setup_precommit_smart.sh (智能脚本，v2.0新增) ⭐ 推荐
@@ -256,7 +264,7 @@ pre-commit run --files 文件名
 
 ### 部署内容
 
-* ✅ 复制 `.pre-commit-config.yaml` 配置文件（或UV优化版本）
+* ✅ 复制 `config/.pre-commit-config.yaml` 配置文件（或UV优化版本）
 * ✅ 复制 `.markdownlint.yaml` 配置文件
 * ✅ 智能安装pre-commit工具（UV或pip）
 * ✅ 在目标项目中安装hooks
@@ -271,7 +279,7 @@ pre-commit run --files 文件名
 
 ```bash
 # 运行完整的PRD合规性验证
-./run_tests_enhanced.sh
+./bin/run_tests_enhanced.sh
 ```
 
 测试脚本会自动创建测试文件并验证：
@@ -383,11 +391,11 @@ MD007:
 
 ### 调整Python工具参数
 
-在 `.pre-commit-config.yaml` 中修改对应工具的 `args` 参数。
+在 `config/.pre-commit-config.yaml` 中修改对应工具的 `args` 参数。
 
 ### 添加新的排除规则
 
-修改 `.pre-commit-config.yaml` 中的 `exclude` 字段。
+修改 `config/.pre-commit-config.yaml` 中的 `exclude` 字段。
 
 ## 🚨 故障排除
 
@@ -512,7 +520,7 @@ cd pre-commit-starter
 # 克隆并部署
 git clone <repository-url>
 cd pre-commit-starter
-./setup_precommit.sh /path/to/your/project
+./bin/setup_precommit.sh /path/to/your/project
 ```
 
 ### 本地测试：

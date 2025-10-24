@@ -34,16 +34,16 @@ v2.0版本新增：
 
 ```bash
 # 在当前目录部署
-./setup_precommit.sh
+./bin/setup_precommit.sh
 
 # 在指定目录部署
-./setup_precommit.sh /path/to/your/project
+./bin/setup_precommit.sh /path/to/your/project
 
 # 强制覆盖现有配置
-./setup_precommit.sh --force /path/to/your/project
+./bin/setup_precommit.sh --force /path/to/your/project
 
 # 跳过pre-commit工具安装
-./setup_precommit.sh --skip-install /path/to/your/project
+./bin/setup_precommit.sh --skip-install /path/to/your/project
 ```
 
 ### 参数说明
@@ -66,7 +66,7 @@ v2.0版本新增：
 
 ```bash
 # 传统环境Dry-run
-./setup_precommit.sh --dry-run /path/to/project
+./bin/setup_precommit.sh --dry-run /path/to/project
 
 # UV环境Dry-run
 ./setup_precommit_smart.sh --dry-run /path/to/project
@@ -270,7 +270,7 @@ ls -t .pre-commit-config.yaml.backup.* | tail -n +4 | xargs rm -f
 #### 场景1: 为已有配置的项目部署
 
 ```bash
-./setup_precommit.sh /path/to/existing/project
+./bin/setup_precommit.sh /path/to/existing/project
 
 # 输出:
 📋 部署配置文件
@@ -296,7 +296,7 @@ ls -t .pre-commit-config.yaml.backup.* | tail -n +4 | xargs rm -f
 #### 场景2: 强制覆盖模式
 
 ```bash
-./setup_precommit.sh --force /path/to/project
+./bin/setup_precommit.sh --force /path/to/project
 
 # 输出:
 📋 部署配置文件
@@ -653,7 +653,7 @@ pre-commit install --install-hooks
 
    ```bash
    # 使用--force强制覆盖
-   ./setup_precommit.sh --force
+   ./bin/setup_precommit.sh --force
    ```
 
 4. **UV未安装**（v2.0）

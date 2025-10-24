@@ -12,6 +12,7 @@ from typing import Dict, List, Optional, Set
 import subprocess
 import json
 
+
 class PyProjectPrecommitAnalyzer:
     """PyProject.toml 与 Pre-commit 集成分析器"""
 
@@ -53,19 +54,19 @@ class PyProjectPrecommitAnalyzer:
             return {"error": "PyYAML not installed", "tools": [], "total": 0}
 
         try:
-            with open(self.precommit_config_path, 'r', encoding='utf-8') as f:
+            with open(self.precommit_config_path, "r", encoding="utf-8") as f:
                 config = yaml.safe_load(f)
 
             tools = []
-            if config and 'repos' in config:
-                for repo in config['repos']:
-                    repo_url = repo.get('repo', '')
-                    rev = repo.get('rev', '')
-                    hooks = repo.get('hooks', [])
+            if config and "repos" in config:
+                for repo in config["repos"]:
+                    repo_url = repo.get("repo", "")
+                    rev = repo.get("rev", "")
+                    hooks = repo.get("hooks", [])
 
                     for hook in hooks:
-                        hook_id = hook.get('id', '')
-                        additional_deps = hook.get('additional_dependencies', [])
+                        hook_id = hook.get("id", "")
+                        additional_deps = hook.get("additional_dependencies", [])
 
                         tool_info = {
                             "repo": repo_url,
@@ -109,7 +110,7 @@ class PyProjectPrecommitAnalyzer:
 
         # 从 repo URL 提取
         if "github.com" in repo_url:
-            parts = repo_url.rstrip('/').split('/')
+            parts = repo_url.rstrip("/").split("/")
             if len(parts) >= 2:
                 return parts[-1]
 
@@ -178,12 +179,8 @@ class PyProjectPrecommitAnalyzer:
 
         # 建议 1: 是否需要创建 pyproject.toml
         if not files["pyproject_toml_exists"]:
-            recommendations.append(
-                "⚠️  项目没有 pyproject.toml，建议创建以使用 UV"
-            )
-            recommendations.append(
-                "💡 运行: uv init 或手动创建 pyproject.toml"
-            )
+            recommendations.append("⚠️  项目没有 pyproject.toml，建议创建以使用 UV")
+            recommendations.append("💡 运行: uv init 或手动创建 pyproject.toml")
 
         # 建议 2: 是否有 pre-commit 工具可以添加
         if files["precommit_config_exists"] and files["pyproject_toml_exists"]:
@@ -191,22 +188,14 @@ class PyProjectPrecommitAnalyzer:
                 recommendations.append(
                     f"ℹ️  检测到 {precommit['total']} 个 pre-commit hooks"
                 )
-                recommendations.append(
-                    "💡 可以将 pre-commit 添加为开发依赖"
-                )
+                recommendations.append("💡 可以将 pre-commit 添加为开发依赖")
 
         # 建议 3: UV 环境
         if files["uv_lock_exists"]:
-            recommendations.append(
-                "✅ 项目已使用 UV (检测到 uv.lock)"
-            )
+            recommendations.append("✅ 项目已使用 UV (检测到 uv.lock)")
         elif pyproject.get("has_tool_uv"):
-            recommendations.append(
-                "⚠️  项目配置了 UV 但缺少 uv.lock"
-            )
-            recommendations.append(
-                "💡 运行: uv lock"
-            )
+            recommendations.append("⚠️  项目配置了 UV 但缺少 uv.lock")
+            recommendations.append("💡 运行: uv lock")
 
         return recommendations
 
@@ -306,65 +295,69 @@ build-backend = "setuptools.build_meta"
         data = self.analyze()
         lines = []
 
-        lines.append("\n" + "="*70)
+        lines.append("\n" + "=" * 70)
         lines.append("PyProject.toml Pre-commit 集成分析")
-        lines.append("="*70)
+        lines.append("=" * 70)
 
         lines.append(f"\n目标目录: {data['target_dir']}")
 
         # 文件状态
         lines.append("\n文件状态:")
-        files = data['files']
+        files = data["files"]
         for key, value in files.items():
             status = "✅" if value else "❌"
             lines.append(f"  {status} {key}")
 
         # Pre-commit 工具
-        precommit = data['precommit_tools']
-        if precommit.get('error'):
+        precommit = data["precommit_tools"]
+        if precommit.get("error"):
             lines.append(f"\nPre-commit 配置: ❌ {precommit['error']}")
         else:
             lines.append(f"\nPre-commit 工具: {precommit.get('total', 0)} 个hooks")
-            if precommit.get('tools'):
+            if precommit.get("tools"):
                 lines.append("  检测到的工具:")
-                for tool in precommit['tools'][:5]:  # 只显示前5个
+                for tool in precommit["tools"][:5]:  # 只显示前5个
                     lines.append(f"    - {tool['tool_name']} (hook: {tool['hook_id']})")
-                if len(precommit['tools']) > 5:
+                if len(precommit["tools"]) > 5:
                     lines.append(f"    ... 还有 {len(precommit['tools']) - 5} 个工具")
 
         # PyProject 依赖
-        pyproject = data['pyproject_deps']
-        if pyproject.get('exists'):
+        pyproject = data["pyproject_deps"]
+        if pyproject.get("exists"):
             lines.append("\nPyProject.toml 状态:")
-            lines.append(f"  [project] section: {'✅' if pyproject.get('has_project_section') else '❌'}")
-            lines.append(f"  [tool.uv]: {'✅' if pyproject.get('has_tool_uv') else '❌'}")
+            lines.append(
+                f"  [project] section: {'✅' if pyproject.get('has_project_section') else '❌'}"
+            )
+            lines.append(
+                f"  [tool.uv]: {'✅' if pyproject.get('has_tool_uv') else '❌'}"
+            )
 
-            deps = pyproject.get('dependencies', [])
+            deps = pyproject.get("dependencies", [])
             if deps:
                 lines.append(f"  现有依赖: {len(deps)} 个")
         else:
             lines.append("\nPyProject.toml: ❌ 不存在")
 
         # 建议
-        recommendations = data['recommendations']
+        recommendations = data["recommendations"]
         if recommendations:
             lines.append("\n建议:")
             for rec in recommendations:
                 lines.append(f"  {rec}")
 
         # 合并建议
-        merge = data['merge_suggestions']
-        if merge.get('can_merge'):
+        merge = data["merge_suggestions"]
+        if merge.get("can_merge"):
             lines.append("\n合并操作:")
             lines.append(f"  推荐命令: {merge.get('merge_command')}")
-            lines.append("\n" + merge.get('manual_edit_guide', ''))
+            lines.append("\n" + merge.get("manual_edit_guide", ""))
         else:
             lines.append(f"\n无法自动合并: {merge.get('reason')}")
-            if 'suggested_content' in merge:
+            if "suggested_content" in merge:
                 lines.append("\n建议的 pyproject.toml 模板:")
-                lines.append(merge['suggested_content'])
+                lines.append(merge["suggested_content"])
 
-        lines.append("\n" + "="*70 + "\n")
+        lines.append("\n" + "=" * 70 + "\n")
         return "\n".join(lines)
 
 
@@ -380,20 +373,13 @@ def main():
   python3 analyze_pyproject_precommit.py .              # 分析当前目录
   python3 analyze_pyproject_precommit.py /path/to/proj # 分析指定项目
   python3 analyze_pyproject_precommit.py . --json       # JSON格式输出
-        """
+        """,
     )
 
     parser.add_argument(
-        "target_dir",
-        nargs="?",
-        default=".",
-        help="要分析的目标目录（默认: 当前目录）"
+        "target_dir", nargs="?", default=".", help="要分析的目标目录（默认: 当前目录）"
     )
-    parser.add_argument(
-        "--json",
-        action="store_true",
-        help="JSON格式输出"
-    )
+    parser.add_argument("--json", action="store_true", help="JSON格式输出")
 
     args = parser.parse_args()
 

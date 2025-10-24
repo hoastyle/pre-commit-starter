@@ -12,6 +12,7 @@ from typing import Dict, List, Tuple, Optional
 import subprocess
 from datetime import datetime
 
+
 class UVEnvironmentAnalyzer:
     """UV环境分析器"""
 
@@ -56,7 +57,7 @@ class UVEnvironmentAnalyzer:
                 "uv_lock": has_uv_lock,
                 "pyproject_uv": has_pyproject_uv,
                 "uv_venv": has_uv_venv,
-            }
+            },
         }
 
     def _check_pyproject_uv_section(self) -> bool:
@@ -125,10 +126,7 @@ class UVEnvironmentAnalyzer:
         """获取Python版本"""
         try:
             result = subprocess.run(
-                ["python3", "--version"],
-                capture_output=True,
-                text=True,
-                timeout=5
+                ["python3", "--version"], capture_output=True, text=True, timeout=5
             )
             return result.stdout.strip() + result.stderr.strip()
         except Exception:
@@ -138,10 +136,7 @@ class UVEnvironmentAnalyzer:
         """获取Python可执行文件路径"""
         try:
             result = subprocess.run(
-                ["which", "python3"],
-                capture_output=True,
-                text=True,
-                timeout=5
+                ["which", "python3"], capture_output=True, text=True, timeout=5
             )
             return result.stdout.strip() or "unknown"
         except Exception:
@@ -163,10 +158,7 @@ class UVEnvironmentAnalyzer:
         """检查UV是否安装"""
         try:
             subprocess.run(
-                ["uv", "--version"],
-                capture_output=True,
-                timeout=5,
-                check=True
+                ["uv", "--version"], capture_output=True, timeout=5, check=True
             )
             return True
         except Exception:
@@ -176,10 +168,7 @@ class UVEnvironmentAnalyzer:
         """获取UV版本"""
         try:
             result = subprocess.run(
-                ["uv", "--version"],
-                capture_output=True,
-                text=True,
-                timeout=5
+                ["uv", "--version"], capture_output=True, text=True, timeout=5
             )
             return result.stdout.strip() or result.stderr.strip()
         except Exception:
@@ -189,10 +178,7 @@ class UVEnvironmentAnalyzer:
         """获取UV可执行文件路径"""
         try:
             result = subprocess.run(
-                ["which", "uv"],
-                capture_output=True,
-                text=True,
-                timeout=5
+                ["which", "uv"], capture_output=True, text=True, timeout=5
             )
             return result.stdout.strip() or None
         except Exception:
@@ -259,24 +245,24 @@ class UVEnvironmentAnalyzer:
         data = self.analyze()
         lines = []
 
-        lines.append("\n" + "="*60)
+        lines.append("\n" + "=" * 60)
         lines.append("UV 环境分析报告（高级）")
-        lines.append("="*60)
+        lines.append("=" * 60)
 
         lines.append(f"\n目标目录: {data['target_dir']}")
         lines.append(f"分析时间: {data['timestamp']}")
 
         # 环境信息
-        env = data['environment']
+        env = data["environment"]
         lines.append(f"\n环境类型: {env['type']}")
         lines.append("环境指标:")
-        for key, value in env['indicators'].items():
+        for key, value in env["indicators"].items():
             status = "✅" if value else "❌"
             lines.append(f"  {status} {key}")
 
         # 文件信息
         lines.append("\n配置文件:")
-        for key, value in data['files'].items():
+        for key, value in data["files"].items():
             if value is True:
                 lines.append(f"  ✅ {key}")
             elif isinstance(value, int):
@@ -284,24 +270,24 @@ class UVEnvironmentAnalyzer:
 
         # Python信息
         lines.append("\nPython环境:")
-        for key, value in data['python'].items():
+        for key, value in data["python"].items():
             lines.append(f"  {key}: {value}")
 
         # UV信息
         lines.append("\nUV安装:")
-        uv = data['uv']
+        uv = data["uv"]
         lines.append(f"  已安装: {uv['installed']}")
-        if uv['version']:
+        if uv["version"]:
             lines.append(f"  版本: {uv['version']}")
-        if uv['executable']:
+        if uv["executable"]:
             lines.append(f"  路径: {uv['executable']}")
 
         # 建议
         lines.append("\n建议:")
-        for rec in data['recommendations']:
+        for rec in data["recommendations"]:
             lines.append(f"  {rec}")
 
-        lines.append("\n" + "="*60 + "\n")
+        lines.append("\n" + "=" * 60 + "\n")
         return "\n".join(lines)
 
 
@@ -318,25 +304,14 @@ def main():
   python3 analyze_uv_environment.py /path/to/proj # 分析指定项目
   python3 analyze_uv_environment.py . --json       # JSON格式输出
   python3 analyze_uv_environment.py . -v           # 详细输出
-        """
+        """,
     )
 
     parser.add_argument(
-        "target_dir",
-        nargs="?",
-        default=".",
-        help="要分析的目标目录（默认: 当前目录）"
+        "target_dir", nargs="?", default=".", help="要分析的目标目录（默认: 当前目录）"
     )
-    parser.add_argument(
-        "--json",
-        action="store_true",
-        help="JSON格式输出"
-    )
-    parser.add_argument(
-        "-v", "--verbose",
-        action="store_true",
-        help="详细输出模式"
-    )
+    parser.add_argument("--json", action="store_true", help="JSON格式输出")
+    parser.add_argument("-v", "--verbose", action="store_true", help="详细输出模式")
 
     args = parser.parse_args()
 
